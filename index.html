@@ -10,14 +10,14 @@
 <body>
 <main id="stage">
   <div id="hud">
-    <div id="quest"><div id="goal"></div><div id="status"><span id="hearts" role="img"></span><span id="belly" role="img"></span><span id="cash"></span><span id="clock"></span><span id="sky"></span><button id="peek" aria-label="Goal and weather" aria-expanded="false"></button></div><div id="slots" aria-hidden="true"><i id="c-ticket"></i><i id="c-cap"></i><i id="c-bulletin"></i></div></div>
+    <div id="quest" title="Click to see what all this means"><div id="goal"></div><div id="status"><span class="stat"><b>Dignity</b><span id="hearts" role="img"></span></span><span class="stat"><b>Food</b><span id="belly" role="img"></span></span><span id="cash"></span><span id="clock"></span><span id="sky"></span><button id="peek" aria-label="Goal and weather" aria-expanded="false"></button></div><div id="slots" aria-hidden="true"><b>Clues</b><i id="c-ticket"></i><i id="c-cap"></i><i id="c-bulletin"></i></div></div>
     <div id="buttons"><button data-do="map">Map</button><button data-do="journal">Backpack</button><button data-do="mute" aria-pressed="false">Sound on</button></div>
   </div>
   <div id="count" hidden></div>
   <div id="toast" role="status"></div>
   <div id="dialog" hidden><div id="who"></div><div id="line" aria-hidden="true"></div><div id="choices"></div><div id="more"></div></div>
   <div id="spoken" class="sr" aria-live="polite"></div>
-  <section id="journal" class="sheet" hidden><div class="card"><h2>Backpack</h2><div id="pack"></div><h2>Journal</h2><div id="entries"></div><h3><label for="almanac">Almanac: visit another day</label></h3><select id="almanac"></select><div class="row"><button class="go" data-do="close">Close</button><button class="go quiet" id="pack-share">Share</button><button class="go touch quiet" data-do="mute" aria-pressed="false">Sound on</button></div></div></section>
+  <section id="journal" class="sheet" hidden><div class="card"><h2>How you’re doing</h2><div id="doing"><canvas id="portrait" width="16" height="24" role="img" aria-label="You, in what you’re wearing"></canvas><div id="how"></div></div><h2>Backpack</h2><div id="pack"></div><h2>Journal</h2><div id="entries"></div><h3><label for="almanac">Almanac: visit another day</label></h3><select id="almanac"></select><div class="row"><button class="go" data-do="close">Close</button><button class="go quiet" id="pack-share">Share</button><button class="go touch quiet" data-do="mute" aria-pressed="false">Sound on</button></div></div></section>
   <section id="map" class="sheet" hidden><div class="card wide"><h2 id="map-title"></h2>
     <div id="county"><div id="chart"><svg id="roads" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><div id="places"></div></div>
     <p>Pick a place to see what’s there. A “!” marks your next lead.</p></div>

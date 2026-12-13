@@ -36,6 +36,16 @@ const darlene = s('Darlene, Parks Dept.');
 const earl = s('Earl, Historian');
 const kip = s('Kip, Actor');
 const hank = s('Hank, Brewer');
+/** Hank will happily show anybody how it's done. */
+const brewing = (): Page => ({ who: 'Hank, Brewer', text: 'Want to see how it’s made? I never get tired of showing people.', choices: [
+  { label: 'Show me!', then: [
+    hank('First we steep the grain in hot water, like a giant pot of tea. Taste that. Sweet, right? That’s all barley.'),
+    n('He hands you a wooden paddle taller than you are. You stir. The steam smells like the best breakfast of your life.'),
+    hank('Then we boil it and add the hops. Early for the bite, late for the perfume. That part’s timing, and a little bit of love.'),
+    hank('Then the yeast takes over. We just keep it warm and wait. Folks have been making beer this way for thousands of years.'),
+    n('He holds a glass up to the light. It glows like late afternoon. He looks at it the way other people look at babies.'),
+    hank('Grain from a field, water from here, and two weeks of patience. Then friends sit down around it. That’s my favorite part.')] },
+  { label: 'Another time', then: [hank('Door’s always open. So’s the patio.')] }] });
 const opal = s('Miss Opal');
 const renee = s('Renée, Food Truck');
 const dale = s('Dale, Motorist');
@@ -62,7 +72,7 @@ export function journal(f: Flags, bugs = 0): { title: string; text: string }[] {
   const out: { title: string; text: string }[] = [];
   if (f.met) out.push({ title: 'The crime', text: 'Somebody stole the thing out of Lafayette’s hand. Nobody can tell you what the thing was. Everybody is furious about it.' });
   if (f.ticket) out.push({ title: 'Soggy ticket stub', text: f.leadTheater ? `From ${THEATER}. Kip says the prop table gained an item Friday, then lost it at intermission.` : `Admit one, ${THEATER}. Somebody at the theater, just south of the square, may know more.` });
-  if (f.cap) out.push({ title: 'Bottle cap', text: f.leadBrewery ? 'From Bold Hop. Hank used the thing as a tap handle for one night. Sales doubled.' : 'Stamped BOLD HOP BREWING. The brewery is south of the square, facing the alley.' });
+  if (f.cap) out.push({ title: 'Bottle cap', text: f.leadBrewery ? 'From Bold Hop. Hank used the thing as a tap handle for one night, and the whole room sang.' : 'Stamped BOLD HOP BREWING. The brewery is south of the square, facing the alley.' });
   if (f.bulletin) out.push({ title: 'Church bulletin', text: f.leadChurch ? 'From First Second Baptist. Miss Opal saw the thing on a dessert table, beside a congealed salad.' : 'First Second Baptist. The church is on the east side. Bring an appetite.' });
   if (f.palace) out.push({ title: 'The Palace on Dallis', text: 'It was the centerpiece at an anniversary party. It got a toast. The couple did not.' });
   if (f.delavant) out.push({ title: 'Del’avant', text: 'Table nine took it home as the “Best Boat” trophy. Table nine was the lake crowd.' });
@@ -166,12 +176,12 @@ export const TALK: Record<string, (f: Flags, night: boolean) => Page[]> = {
   },
 
   hank: f => {
-    if (!f.cap) return [hank('Patio opens at four. It’s a working brewery, so right now I’m working.'), n('He is throwing a tennis ball against a wall.')];
-    if (f.leadBrewery) return [hank('If you find it, ask what they’d take for it. That tap handle moved product.')];
+    if (!f.cap) return [hank('You picked a good day! I mashed in at dawn. Smell that? That’s barley turning into something wonderful.'), brewing()];
+    if (f.leadBrewery) return [hank('If you find it, tell it thank you from me. It poured a lot of happy pints that night.'), brewing()];
     return [
-      hank('That’s our cap, all right. Where’d you find it? The fountain? That’s littering. I’m horrified. Was it the new label?'),
+      hank('That’s one of ours! I drew that little hop myself. Thank you for fishing it out. A cap belongs on a bottle, not in a fountain.'),
       n('You ask about the thing from the statue.'),
-      hank('Okay. Somebody left a doohickey on my bar Friday. I screwed it on a tap. Best night we’ve ever had.'),
+      hank('Oh, that! Somebody left it on my bar Friday. It was so pretty I put it on a tap. The whole room was singing by nine.'),
       hank('Saturday morning, gone. In its place: a thank-you note and half a pound cake.'),
       n('He lowers his voice.'),
       hank('That was church pound cake. You can’t fake that.', 'leadBrewery'),

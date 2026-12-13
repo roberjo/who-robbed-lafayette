@@ -1,11 +1,11 @@
 import Phaser from 'phaser';
-import { building as buildingArt, boards, bunting, canvas, ell, makeArt, type Ctx } from './art';
+import { building as buildingArt, boards, bunting, canvas, ell, makeArt, wearing, type Ctx, type Outfit } from './art';
 import { CLUE_SPOTS, COUNTY, F, ROADS, SIGHTS, whereIs, SPAWN, doorOf, getZone, rim, steps, type Light, type Person, type Spot, type Zone } from './world';
 import { CARDS, DALE_BARKS, PIE_BARKS, DAWN, DUSK, FAINT, INTRO, ITEMS, JAR, TALK, journal, objective, type Flag, type Flags, type Page } from './story';
 import { PLACES } from './places';
 import { HOLIDAYS, SKY, holidayTalk, holidaysOn, nextDate, roll, seasonOf, setPreview, sun, temperature, today, type Holiday, type Sky } from './season';
 import { UI, controls, move } from './ui';
-import { FEEDS, FOUND, GEAR_INFO, ITEM_INFO, NEEDS, STOCK, found, newPack, readPack, type Gear, type Item, type Offer } from './pack';
+import { EATS, FEEDS, FOUND, GEAR_INFO, ITEM_INFO, NEEDS, STOCK, found, newPack, readPack, type Gear, type Item, type Offer } from './pack';
 import { ALL, DEN_TALK, EARL_MAP, LOCKED, SECRETS, bobbins, opened, secretCount, secretJournal, within, type Secret } from './secrets';
 import { ENDINGS, FINALE, QUESTS, SIDE, active, gossip, questJournal, questsDone, shift, stepOf, type Quest } from './quests';
 import { AGAIN, AIR, BARRED, BREAK, CARD, CURED, LOST, MILESTONES, OUTBREAK, POUR, REVEAL, SIGNS, STAND, SURVIVORS, THANKS } from './outbreak';
@@ -106,6 +106,7 @@ export class World extends Phaser.Scene {
     const { ui } = this;
     ui.playerLow = () => (this.p.y - this.cameras.main.scrollY) / this.cameras.main.height > .62;
     ui.onFlag = f => { if (this.flags[f]) return; this.flags[f] = true; if (f !== 'met') sfx.jingle(); this.refresh(); this.save(); };
+    $('quest').addEventListener('click', () => { if (!matchMedia('(pointer: coarse)').matches) this.toggleJournal(); });
     ui.onHeal = () => { this.dignity = this.hearts; sfx.jingle(); this.hud(true); };
     ui.onTune = () => sfx.tune();
     ui.onWait = w => { const s = sun(today()); this.clock = w === 'night' ? s.set + 75 : Math.max(s.rise + 25, 7 * 60); this.skyLeft = 0; this.treated = []; this.hud(true); };
@@ -366,7 +367,7 @@ export class World extends Phaser.Scene {
     const img = (k: string, frame?: number) => { const t = this.textures.get(k), src = t.getSourceImage() as HTMLCanvasElement; if (frame === undefined) return src; const [c, g] = canvas(16, 24); g.drawImage(src, frame * 16, 0, 16, 24, 0, 0, 16, 24); return c; };
     return { rank, zombies: hit, headline: hit ? sick ? 'I may have started a zombie outbreak.' : 'I ended the zombie outbreak. Nobody can prove who started it.' : f.home ? 'I gave Lafayette his thing back.' : f.around ? 'I kept it going around.' : 'Somebody robbed Lafayette. I’m looking into it.',
       lines: hit ? [`Zombies bonked: ${bonks}`, sick ? 'Cure: in a blender' : 'Cure: casserole, coffee and the sixth sauce', 'Fault: undetermined'] : [`Side quests: ${q} of ${SIDE.length}`, `Secrets: ${x} of ${SECRETS.length}`, `Dignity: ${this.dignity} of ${this.hearts}`],
-      art: hit ? [img('zombie0', 0), img('hero', 0), img('zombie4', 0)] : [img('hero', 0), img('statue'), img('earl', 0)] };
+      art: hit ? [img('zombie0', 0), img(this.outfit(), 0), img('zombie4', 0)] : [img(this.outfit(), 0), img('statue'), img('earl', 0)] };
   }
   private work(): Page[] {
     const day = { night: this.night, sky: this.sky, temp: temperature(today(), this.clock, this.sky), sunday: today().getDay() === 0, party: this.holidays.length > 0 };
@@ -449,13 +450,13 @@ export class World extends Phaser.Scene {
     k.cash -= o.price; sfx.select();
     if (o.item) k.items[o.item] += o.n ?? 1;
     if (o.gear) { k.gear[o.gear] = true; if (o.gear === 'flashlight') k.charge = Math.max(k.charge, 50); }
-    if (o.meal) k.belly = 100;
+    if (o.meal) { k.belly = 100; if (this.mend(9)) this.note = 'Dignity restored.'; }
     if (o.drink) this.drink();
     this.hud(true); this.save(); return o.line;
   }
   private shop(id: string): Page[] {
     const k = this.pack, out: Page[] = [];
-    if (FEEDS.includes(id)) out.push({ text: '', run: () => { k.belly = 100; const pay = k.cash >= 3; if (pay) k.cash -= 3; this.hud(true); return pay ? 'You’re full. That was $3, and worth every bit of it.' : 'You’re full. You pat your empty pockets. “Pay me next time, hon.” On the house.'; } });
+    if (FEEDS.includes(id)) out.push({ text: '', run: () => { k.belly = 100; if (this.mend(9)) this.note = 'Dignity restored.'; const pay = k.cash >= 3; if (pay) k.cash -= 3; this.hud(true); return pay ? 'You’re full. That was $3, and worth every bit of it.' : 'You’re full. You pat your empty pockets. “Pay me next time, hon.” On the house.'; } });
     if (id === 'bank') out.push({ text: '', run: () => { if (this.treated.includes('bank')) return 'One visit’s worth of suckers per day. They have a policy.'; this.treated.push('bank'); k.items.candy += 3; this.hud(true); return 'You leave with three suckers. CANDY +3.'; } });
     if (id === 'yarn' && !k.gear.coat && temperature(today(), this.clock, this.sky) < 55) out.push({ who: 'Bernadette', text: 'It’s cold enough now. Here. 42 long.' }, { text: 'WARM SWEATER acquired. It fits perfectly. You never told them your size.', run: () => { k.gear.coat = true; this.hud(true); } });
     const offers = STOCK[id];
@@ -491,7 +492,7 @@ export class World extends Phaser.Scene {
     const q = this.pack; if (!q.items[k]) return;
     if (k === 'bandage' && this.dignity >= this.hearts) return this.ui.toast('Nothing to patch. You’re intact.');
     if (k === 'beer' && this.tipsy > 25) return this.ui.toast('That’s plenty for now. Have some water.');
-    q.items[k]--; if (k === 'snack') q.belly = Math.min(100, q.belly + 60); if (k === 'bandage') this.dignity++; if (k === 'beer') this.drink();
+    q.items[k]--; if (k === 'snack') { q.belly = Math.min(100, q.belly + 60); if (this.mend(1)) this.ui.toast('You feel better. One heart mended.'); } if (k === 'bandage') this.mend(1); if (k === 'beer') this.drink();
     sfx.select(); this.hud(true); this.save(); this.fillPack();
   }
   private fillPack() {
@@ -502,7 +503,14 @@ export class World extends Phaser.Scene {
     const gear = (Object.keys(k.gear) as Gear[]).map(g => row(GEAR_INFO[g].name + (g === 'flashlight' ? `, ${Math.ceil(k.charge)}% charged` : ''), GEAR_INFO[g].note, g === 'map' ? ['Open', () => { this.ui.close(); this.openMap(); }] : undefined));
     const items = (Object.keys(k.items) as Item[]).filter(i => k.items[i]).map(i => row(`${ITEM_INFO[i].name} ×${k.items[i]}`, ITEM_INFO[i].note, ITEM_INFO[i].use ? [ITEM_INFO[i].use!, () => this.use(i)] : undefined));
     const bug = this.outbreak && this.revealed ? [row('The outbreak', `${this.quests.bonks ?? 0} bonked so far.`, ['Make it stop', () => this.callOff()])] : [];
-    $('pack').replaceChildren(...bug, row(`$${k.cash}`, k.belly > 60 ? 'Well fed.' : k.belly > 25 ? 'Could eat.' : 'Hungry. Find a restaurant or eat a boxed lunch.'), ...gear, ...items);
+    const me = $('portrait') as HTMLCanvasElement, pen = me.getContext('2d')!; pen.clearRect(0, 0, 16, 24); pen.drawImage(this.textures.get(this.outfit()).getSourceImage() as HTMLCanvasElement, 0, 0, 16, 24, 0, 0, 16, 24);
+    const f = this.flags, clues = [f.ticket, f.cap, f.bulletin].filter(Boolean).length, temp = temperature(today(), this.clock, this.sky), wet = this.sky === 'rain' || this.sky === 'storm';
+    $('how').replaceChildren(
+      row(`Dignity: ${Math.max(0, this.dignity)} of ${this.hearts} hearts`, `Your health. Geese, runaway carts, bad weather and the odd zombie cost hearts. A meal or a coffee brings them all back. A boxed lunch, Band-Aid or beer mends one. Closest food: ${this.nearestFood()}.`),
+      row(`Food: ${Math.round(k.belly)}%`, k.belly > 60 ? 'You’re well fed. This drops slowly, and at zero you slow down.' : k.belly > 25 ? 'You could eat. At zero you slow down.' : 'You’re hungry. Find a restaurant or eat a boxed lunch.'),
+      row(`Outside: ${temp}°, ${SKY[this.sky].name.toLowerCase()}`, wet && !k.gear.raincoat ? 'You need a raincoat, or you’ll lose hearts. The shoe store and the bait shop sell them.' : temp < 42 && !k.gear.coat ? 'You need something warm, or you’ll lose hearts. Try the yarn shop or the boutique.' : 'You’re dressed for it.'),
+      row(`Clues: ${clues} of 3`, clues === 3 ? 'You found everything in the fountain.' : 'The three boxes under your goal. They fill in as you find what’s floating in the fountain.'));
+    $('pack').replaceChildren(...bug, row(`$${k.cash}`, 'Spending money. Look down: the town drops change.'), ...gear, ...items);
   }
   private tell(k: keyof typeof NEEDS, time: number, every = 45) { if ((this.told[k] ?? -1e9) + every * 1000 > time) return false; this.told[k] = time; this.ui.toast(NEEDS[k]); return true; }
   /** Hunger, cold, rain, batteries, and whatever is lying on the ground. */
@@ -511,7 +519,7 @@ export class World extends Phaser.Scene {
     k.belly = Math.max(0, k.belly - dt * .13); this.tipsy = Math.max(0, this.tipsy - dt);
     if (k.belly <= 0) this.tell('starving', time, 60); else if (k.belly < 25) this.tell('hungry', time, 90);
     const wet = this.sky === 'rain' || this.sky === 'storm', cold = temperature(today(), this.clock, this.sky) < 42 && !k.gear.coat, soaked = wet && !k.gear.raincoat;
-    if (out && (cold || soaked)) { this.tell(cold ? 'cold' : 'soaked', time, 50); if ((this.chill += dt) > 50) { this.chill = 0; if (this.dignity > 1) { this.dignity--; sfx.ouch(); this.hud(true); this.ui.toast(cold ? 'You shiver away a heart of dignity.' : 'Soggy. You squelch away a heart of dignity.'); } } } else this.chill = Math.max(0, this.chill - dt * 3);
+    if (out && (cold || soaked)) { this.tell(cold ? 'cold' : 'soaked', time, 50); if ((this.chill += dt) > 50) { this.chill = 0; if (this.dignity > 1) this.lose(cold ? 'You shiver away a heart of dignity.' : 'Soggy. You squelch away a heart of dignity.'); } } else this.chill = Math.max(0, this.chill - dt * 3);
     if (out && this.night) {
       if (k.gear.lantern) { /* never runs out */ }
       else if (!k.gear.flashlight) this.tell('dark', time, 100);
@@ -574,9 +582,34 @@ export class World extends Phaser.Scene {
     $('map').scrollTop = 0; (ride.hidden ? $('unzoom') : ride).focus({ preventScroll: true });
   }
   private mute() { sfx.setMuted(!sfx.muted); for (const b of document.querySelectorAll('[data-do=mute]')) { b.textContent = sfx.muted ? 'Sound off' : 'Sound on'; b.setAttribute('aria-pressed', String(sfx.muted)); } }
+  /** Takes a heart, and the first time (or when it's the last one) says how to get it back. */
+  private lose(line: string) {
+    this.dignity--; sfx.ouch(); this.ui.toast(line); this.hud(true);
+    const first = !this.seen.includes('tip:hearts'), low = this.dignity === 1; if (this.dignity < 1 || !first && !low) return;
+    if (first) this.seen.push('tip:hearts');
+    this.time.delayedCall(1500 + line.length * 28, () => { if (this.dignity > 0 && this.dignity < this.hearts && !this.ui.busy) this.ui.toast(`${low ? 'One heart left!' : 'That cost you a heart.'} Eating brings hearts back. Closest food: ${this.nearestFood()}.`); });
+  }
+  private nearestFood() {
+    let area = this.zone; for (let i = 0; i < 5 && area.inside; i++) area = getZone(area.exits[0].to)!;
+    const far = new Map([[area.id, 0]]);
+    for (const [z, d] of far) for (const [a, b] of ROADS) { const to = a === z ? b : b === z ? a : ''; if (to && !far.has(to)) far.set(to, d + 1); }
+    const from = this.zone.inside ? whereIs(this.zone.id) ?? this.p : this.p;
+    const best = Object.keys(EATS).filter(id => id !== 'renee' || !this.outbreak).map(id => ({ id, at: whereIs(id === 'renee' ? id : 'in:' + id)! })).filter(q => q.at).sort((a, b) => far.get(a.at.zone)! - far.get(b.at.zone)! || Math.hypot(a.at.x - from.x, a.at.y - from.y) - Math.hypot(b.at.x - from.x, b.at.y - from.y))[0];
+    return this.zone.id === 'in:' + best.id ? 'right here' : `${EATS[best.id]}, ${best.at.zone === area.id ? 'close by' : `over at ${COUNTY.find(c => c.id === best.at.zone)!.name}`}`;
+  }
+  private mend(n: number) { const was = this.dignity; this.dignity = Math.min(this.hearts, was + n); return this.dignity > was; }
+  /** Clothes and tools you own, as worn right now. */
+  private outfit() {
+    const g = this.pack.gear, wet = this.sky === 'rain' || this.sky === 'storm', out = !this.zone.inside, lit = this.night && out;
+    const o: Outfit = { top: g.raincoat && (wet || !g.coat) ? 'raincoat' : g.coat ? 'coat' : undefined, hood: !!g.raincoat && wet && out, waders: !!g.waders, skates: !!g.skates, hat: !!g.hat, crest: !!g.crest, whistle: !!g.whistle, crowbar: !!g.crowbar, light: lit ? g.lantern ? 'lantern' : g.flashlight && this.pack.charge > 0 ? 'flashlight' : undefined : undefined };
+    const on = Object.entries(o).filter(([, v]) => v).map(([k, v]) => k + (v === true ? '' : v)); if (!on.length) return 'hero';
+    const key = 'hero:' + on.join('+');
+    if (!this.textures.exists(key)) { this.art(key, () => wearing(o)); for (let i = 0; i < 9; i++) this.textures.get(key).add(i, 0, i * 16, 0, 16, 24); }
+    return key;
+  }
   hurt(line: string, fx: number, fy: number) {
     if (this.safe > 0 || this.ui.busy || this.switching) return;
-    this.safe = 1.8; this.dignity--; sfx.ouch(); this.ui.toast(line); this.hud(true);
+    this.safe = 1.8; this.lose(line);
     const a = Math.atan2(this.p.y - fy, this.p.x - fx);
     for (let i = 0; i < 12; i++) { const x = this.p.x + Math.cos(a), y = this.p.y + Math.sin(a); if (!this.free(x, y)) break; this.p.x = x; this.p.y = y; }
     if (!still.matches) this.cameras.main.shake(120, .006);
@@ -616,6 +649,7 @@ export class World extends Phaser.Scene {
     if ((mx || my) && time > this.saveAt) { this.saveAt = time + 2000; this.save(); }
     this.safe = Math.max(0, this.safe - (paused ? 0 : dt));
     const step = this.walk ? [1, 0, 2, 0][(this.walk | 0) % 4] : 0, hx = Math.round(p.x), hy = Math.round(p.y);
+    const look = this.outfit(); if (this.hero.texture.key !== look) this.hero.setTexture(look);
     this.hero.setPosition(hx, hy + (this.boat ? 2 : wet ? 5 : 0)).setDepth(p.y).setFrame(p.dir * 3 + (this.boat ? 0 : step)).setFlipX(p.flip).setAlpha(this.safe && !still.matches && (time / 90 | 0) % 2 ? .35 : 1);
     if (wet || this.boat) this.hero.setCrop(0, 0, 16, 18); else this.hero.setCrop();
     this.shade.setPosition(hx, hy - 1).setVisible(!wet && !this.boat);
@@ -705,7 +739,7 @@ export class World extends Phaser.Scene {
     $('clock').textContent = `${h % 12 || 12}:${String(m % 60).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`;
     $('sky').textContent = `${temperature(today(), this.clock, this.sky)}°  ${SKY[this.sky].name}`;
     $('cash').textContent = `$${this.pack.cash}`; $('belly').style.setProperty('--full', `${Math.round(this.pack.belly)}%`); $('belly').setAttribute('aria-label', `Fed: ${Math.round(this.pack.belly)}%`);
-    if (now || !$('hearts').childElementCount) { $('hearts').replaceChildren(...Array.from({ length: this.hearts }, (_, i) => { const e = document.createElement('i'); e.className = i < this.dignity ? 'on' : ''; return e; })); $('hearts').setAttribute('aria-label', `Dignity: ${Math.max(0, this.dignity)} of ${this.hearts}`); }
+    if (now || !$('hearts').childElementCount) { $('hearts').replaceChildren(...Array.from({ length: this.hearts }, (_, i) => { const e = document.createElement('i'); e.className = i < this.dignity ? 'on' : ''; return e; })); $('hearts').classList.toggle('low', this.dignity === 1); $('hearts').setAttribute('aria-label', `Dignity: ${Math.max(0, this.dignity)} of ${this.hearts}`); }
   }
   private drawWeather(dt: number, time: number) {
     const cam = this.cameras.main, out = !this.zone.inside, s = this.sky, wet = s === 'rain' || s === 'storm', bits = wet ? 110 : s === 'snow' ? 70 : s === 'pollen' ? 46 : s === 'windy' ? 16 : 0;

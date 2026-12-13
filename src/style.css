@@ -13,12 +13,18 @@ canvas { display: block; image-rendering: pixelated; }
 
 #hud { position: absolute; inset: 0 0 auto; display: none; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 10px; pointer-events: none; }
 .playing #hud { display: flex; }
-#quest { background: var(--ink); border: 3px solid var(--paper); padding: 6px 12px 8px; max-width: 420px; line-height: 1.2; }
+#quest { background: var(--ink); border: 3px solid var(--paper); padding: 6px 12px 8px; max-width: 480px; line-height: 1.2; }
 #slots { display: flex; gap: 6px; margin-top: 6px; }
 #slots i { width: 22px; height: 10px; background: #55455a; }
 #slots i.got { background: var(--gold); }
 #status { display: flex; flex-wrap: wrap; gap: 2px 14px; align-items: center; margin-top: 5px; color: #ffe9b0; }
 #sky { white-space: pre; }
+#quest { pointer-events: auto; cursor: pointer; } #slots { align-items: center; }
+.stat { display: inline-flex; align-items: center; gap: 6px; } #quest b { font-weight: 400; color: #cdbccb; }
+#hearts.low i.on { animation: low .8s steps(2) infinite; } @keyframes low { 50% { background: #ffc2b0; } }
+@media (prefers-reduced-motion: reduce) { #hearts.low i.on { animation: none; } }
+#doing { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 18px; } #how { flex: 1; }
+#portrait { flex: none; width: 80px; height: 120px; margin-top: 8px; background: #b9d7a0; border: 3px solid var(--ink); }
 #hearts { display: flex; gap: 4px; }
 #hearts i { width: 18px; height: 16px; background: #55455a; clip-path: polygon(10% 0, 40% 0, 50% 14%, 60% 0, 90% 0, 100% 14%, 100% 50%, 50% 100%, 0 50%, 0 14%); }
 #hearts i.on { background: #ff5a5f; }
@@ -31,7 +37,7 @@ canvas { display: block; image-rendering: pixelated; }
 #buttons { display: flex; gap: 8px; flex: none; flex-wrap: wrap; justify-content: flex-end; }
 #buttons button { pointer-events: auto; min-height: 44px; padding: 0 12px; background: var(--paper); color: var(--ink); border: 3px solid var(--ink); }
 
-#toast { position: absolute; left: 50%; top: 122px; text-align: center; transform: translateX(-50%); background: var(--paper); color: var(--ink); border: 3px solid var(--ink); padding: 4px 12px 6px; opacity: 0; pointer-events: none; transition: opacity .15s; max-width: 90%; width: max-content; }
+#toast { position: absolute; left: 50%; top: 158px; text-align: center; transform: translateX(-50%); background: var(--paper); color: var(--ink); border: 3px solid var(--ink); padding: 4px 12px 6px; opacity: 0; pointer-events: none; transition: opacity .15s; max-width: 90%; width: max-content; }
 #toast.on { opacity: 1; }
 
 #dialog { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(720px, calc(100% - 20px)); min-height: 124px; padding: 16px 20px 18px; background: #23407a; border: 4px solid var(--paper); box-shadow: 0 0 0 4px var(--ink); cursor: pointer; font-size: 28px; line-height: 1.1; }
@@ -100,7 +106,9 @@ body:not(.has-map) [data-do=map] { display: none; }
   #peek { display: block; flex: none; width: 12px; height: 8px; padding: 0; background: var(--gold); clip-path: polygon(0 0, 100% 0, 50% 100%); } .open #peek { transform: scaleY(-1); }
   #quest:not(.open) :is(#goal, #slots, #sky) { display: none; }
   #quest.open { padding-bottom: 8px; } #goal { margin-top: 4px; }
-  #toast { top: 46px; } #hud:has(.open) ~ #toast { top: 138px; }
+  #quest:not(.open) b { display: none; } .open #status { flex-wrap: wrap; white-space: normal; }
+  #portrait { width: 64px; height: 96px; } #doing { gap: 12px; }
+  #toast { top: 46px; } #hud:has(.open) ~ #toast { top: 164px; }
   #padmenu { display: flex; flex-direction: column; gap: 10px; }
   #padmenu button { min-width: 72px; min-height: 48px; padding: 0 8px 3px; font-size: 25px; background: var(--paper); color: var(--ink); border: 4px solid var(--ink); }
   body:not(.playing) #padmenu { visibility: hidden; }

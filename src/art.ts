@@ -430,6 +430,30 @@ export function boards(b: Building, words?: string): HTMLCanvasElement {
   if (words) { const w = signWidth(words) + 8, x = Math.max(0, mid - w / 2); rect(g, INK, x - 1, 2, w + 2, 12); rect(g, '#e9dcc0', x, 3, w, 10); sign(g, words, mid, 5, '#b02a28'); }
   return c;
 }
+/** What the player has on. Every piece shows, so finding things changes how you look. */
+export interface Outfit { top?: 'coat' | 'raincoat'; hood?: boolean; waders?: boolean; skates?: boolean; hat?: boolean; crest?: boolean; whistle?: boolean; crowbar?: boolean; light?: 'lantern' | 'flashlight' }
+export function wearing(o: Outfit): HTMLCanvasElement {
+  const [c, g] = canvas(16 * 9, 24), L: Look = { ...PEOPLE.hero }, rain = o.top === 'raincoat', yellow = '#f2c53d';
+  if (o.top === 'coat') L.shirt = '#2f8f83'; if (rain) L.shirt = yellow; if (o.waders) L.pants = '#6b7f45'; if (o.hood) L.hair = yellow; if (o.hat) L.hat = '#fffaf0';
+  for (let d = 0; d < 3; d++) for (let f = 0; f < 3; f++) {
+    const x = (d * 3 + f) * 16, y = f ? 1 : 0, side = d === 2, front = d === 0;
+    if (o.crowbar && side) rect(g, INK, x + 2, y + 8, 3, 12);
+    person(g, x, d, f, L);
+    if (o.top === 'coat') { for (let i = side ? 5 : 4; i < (side ? 11 : 12); i++) rect(g, i % 2 ? '#fff0c8' : '#f2c53d', x + i, y + 14, 1, 1); if (!side) rect(g, '#1f6b62', x + 5, y + 12, 6, 1); }
+    if (rain) { box(g, yellow, x + (side ? 4 : 3), y + 15, side ? 8 : 10, 5); if (front) rect(g, '#a8761c', x + 8, y + 13, 1, 6); rect(g, '#d9a428', x + (side ? 5 : 4), y + 18, side ? 6 : 8, 1); }
+    if (o.waders && !rain) for (const i of side ? [7] : [5, 10]) rect(g, '#6b7f45', x + i, y + 12, 1, 5);
+    if (o.hat) { rect(g, '#24345c', x + 4, y + 4, 8, 1); rect(g, INK, x + (side ? 4 : 2), y + 5, 12, 1); if (front) rect(g, yellow, x + 7, y + 3, 2, 2); }
+    if (o.whistle && d !== 1) { rect(g, '#fffaf0', x + (side ? 9 : 7), y + 12, 2, 1); rect(g, '#b9c4cc', x + (side ? 9 : 7), y + 13, 2, 1); }
+    if (o.crest && d !== 1) { rect(g, INK, x + (side ? 8 : 9), y + 12, 3, 3); rect(g, '#ffd84a', x + (side ? 9 : 10), y + 13, 1, 1); rect(g, '#ffd84a', x + (side ? 8 : 9), y + 12, 2, 1); }
+    if (o.crowbar && d === 1) { for (let i = 0; i < 8; i++) { rect(g, INK, x + 4 + i, y + 18 - i, 3, 2); } for (let i = 0; i < 8; i++) rect(g, '#d0392f', x + 5 + i, y + 18 - i, 1, 1); rect(g, '#d0392f', x + 11, y + 10, 1, 1); }
+    if (o.crowbar && side) rect(g, '#d0392f', x + 3, y + 9, 1, 10);
+    if (o.crowbar && front) { rect(g, INK, x + 1, y + 8, 3, 13); rect(g, '#d0392f', x + 2, y + 9, 1, 11); rect(g, '#d0392f', x + 3, y + 9, 1, 1); }
+    if (o.light && d !== 1) { const i = x + (side ? 10 : 12), lamp = o.light === 'lantern'; rect(g, INK, i, y + 15, 4, 5); rect(g, lamp ? '#ffe7a3' : '#9aa7b0', i + 1, y + 16, 2, 3); if (!lamp) rect(g, '#ffe7a3', i + 1, y + 18, 2, 1); }
+    // Wheels go on last, under both boots
+    if (o.skates) for (const i of side ? (f ? [f === 1 ? 4 : 3, f === 1 ? 9 : 6] : [5, 8]) : [4, 8]) { rect(g, '#fffaf0', x + i, 21, 4, 1); rect(g, INK, x + i, 22, 4, 2); rect(g, '#ff6fa0', x + i, 23, 1, 1); rect(g, '#ff6fa0', x + i + 3, 23, 1, 1); }
+  }
+  return c;
+}
 export function makeArt(t: Phaser.Textures.TextureManager, extras: string[], season: Season, holidays: Holiday[]) {
   for (const [k, [w, h, draw]] of Object.entries(DECOR)) { const [c, g] = canvas(w, h); draw(g); t.addCanvas(k, c); }
   if (holidays[0]) { t.addCanvas('float0', float(holidays[0], false)); t.addCanvas('float1', float(holidays[0], true)); }

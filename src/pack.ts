@@ -13,16 +13,16 @@ export function readPack(v: unknown): Pack {
 }
 
 export const ITEM_INFO: Record<Item, { name: string; use?: string; note: string }> = {
-  snack: { name: 'Boxed lunch', use: 'Eat', note: 'Fills you up.' },
+  snack: { name: 'Boxed lunch', use: 'Eat', note: 'Fills you up and mends one heart.' },
   battery: { name: 'Batteries', note: 'Load themselves into the flashlight.' },
   candy: { name: 'Candy', note: 'For trick-or-treaters, and the church lots in October.' },
-  bandage: { name: 'Band-Aid', use: 'Apply', note: 'Mends one heart of dignity.' },
-  beer: { name: 'Bold Hop can', use: 'Drink', note: 'One heart of dignity. Your feet may disagree.' },
+  bandage: { name: 'Band-Aid', use: 'Apply', note: 'Mends one heart.' },
+  beer: { name: 'Bold Hop can', use: 'Drink', note: 'Mends one heart. Crisp, golden and made down the street.' },
 };
 export const GEAR_INFO: Record<Gear, { name: string; note: string }> = {
   flashlight: { name: 'Flashlight', note: 'Comes on by itself after dark. Needs batteries.' },
   coat: { name: 'Warm sweater', note: 'Keeps out the cold.' },
-  raincoat: { name: 'Raincoat', note: 'Keeps out the rain.' },
+  raincoat: { name: 'Raincoat', note: 'Keeps out the rain. Goes on by itself when it pours.' },
   skates: { name: 'Roller skates', note: 'You’re a third faster. You always were, on the inside.' },
   waders: { name: 'Parks Dept. waders', note: 'Full speed through water.' },
   lantern: { name: 'Mill lantern', note: 'Lights your way forever. No batteries.' },
@@ -30,7 +30,7 @@ export const GEAR_INFO: Record<Gear, { name: string; note: string }> = {
   crowbar: { name: 'Crowbar', note: 'From aisle four. Hits harder and reaches farther than your hands.' },
   hat: { name: 'Captain’s hat', note: 'You paddle half again as fast. You also say “ahoy” now.' },
   map: { name: 'Folded map', note: 'Shows where everything is.' },
-  crest: { name: 'Honorary Cousin pin', note: 'A fourth heart of dignity.' },
+  crest: { name: 'Honorary Cousin pin', note: 'A fourth heart of dignity. It’s on your chest.' },
 };
 
 export interface Offer { label: string; price: number; line: string; item?: Item; n?: number; gear?: Gear; meal?: true; drink?: true }
@@ -55,7 +55,7 @@ export const STOCK: Record<string, Offer[]> = {
   marvelas: [
     { label: 'Fried pickles', price: 4, meal: true, line: 'FRIED PICKLES. You came for pizza. You’ve forgotten what pizza is.' },
     { label: 'Wings and sauce', price: 5, meal: true, line: 'WINGS and SAUCE. You asked how hot the sauce was. A student at the next table put a hand on your shoulder.' },
-    { label: 'A Bold Hop pint', price: 4, drink: true, line: 'Local beer, from Bold Hop on the square. It traveled nine blocks and it’s proud of every one.' },
+    { label: 'A Bold Hop pint', price: 4, drink: true, line: 'Local beer, from Bold Hop on the square. You can taste the toasted grain and the care. The whole table next to you raises a glass.' },
     { ...togo(3, 'A slice in a box. Somebody’s notes are printed on the lid. You learn a little calculus.'), label: 'A slice to go' }],
   whosepie: [togo(3, 'A slice to go. The box says “YOURS.” You’ve never felt so sure of anything.')],
   coffee: [{ label: 'A muffin to go', price: 3, item: 'snack', line: 'A muffin the size of a hubcap.' }, { label: 'Bag of candy', price: 2, item: 'candy', n: 6, line: 'Six fancy caramels. Sea salt. The kids will be suspicious.' }],
@@ -64,9 +64,9 @@ export const STOCK: Record<string, Offer[]> = {
   gentrys: [togo(4, 'A pulled pork plate to go. She adds an extra roll. Everyone always adds a roll.')],
   mogers: [togo(4, 'A brisket box. You promise yourself you’ll save it. You’re lying.')],
   brewery: [
-    { label: 'A pint', price: 4, drink: true, line: 'A cold pint. Dignity up, coordination down.' },
-    { label: 'A root beer', price: 2, meal: true, line: 'A root beer float, actually. Tess decided you needed the ice cream.' },
-    { label: 'A can to go', price: 3, item: 'beer', line: 'One can, for later. Tess: “It’s approachable.”' }],
+    { label: 'A pint', price: 4, drink: true, line: 'A cold golden pint with a perfect inch of foam. Honey, toast, a little orange. Tess watches your face and beams. Enjoy it slowly.' },
+    { label: 'A root beer', price: 2, meal: true, line: 'Their own root beer, brewed with vanilla and sassafras, with a scoop of ice cream on top because Tess thought you’d like it. You do.' },
+    { label: 'A can to go', price: 3, item: 'beer', line: 'One can, canned this morning. Tess: “Share it with somebody. It tastes better that way.”' }],
 };
 /** These places feed you when you stop to talk. Three dollars if you have it, on the house if you don't. */
 export const FEEDS = ['renee', 'hotdogs', 'gentrys', 'mogers', 'whosepie'];
@@ -79,10 +79,12 @@ export function found(night: boolean, october: boolean): Item | 'cash' {
   return 'cash';
 }
 export const FOUND: Record<Item | 'cash', string> = {
-  beer: 'An unopened Bold Hop can. Finders keepers.',
+  beer: 'An unopened Bold Hop can, still cold. What a lovely town.',
   cash: 'You found two dollars! It was just lying there, like an invitation.', battery: 'Batteries! Somebody’s remote is very quiet tonight.',
   snack: 'A sealed boxed lunch. No name on it. You check twice.', bandage: 'A Band-Aid, still wrapped. The town provides.', candy: 'Candy! Three pieces. You’re not proud, but you’re quick.',
 };
+/** Anywhere you can sit down and eat, which is how you get your dignity back. */
+export const EATS: Record<string, string> = { renee: 'The Curry Man truck', coffee: 'Frulee Coffee', pizza: 'Pizza Zilla', marvelas: 'Marvelas', whosepie: 'Whose Pie', hotdogs: 'Barley Yosef’s', gentrys: 'Gentry’s BBQ', mogers: 'Moger’s Pitcooked' };
 export const NEEDS = {
   hungry: 'You’re getting hungry. Every restaurant can smell it on you.', starving: 'You’re starving. Your feet have slowed down in protest.',
   cold: 'You’re freezing. Try the yarn shop or the boutique for something warm.', soaked: 'You’re soaked. The shoe store and the bait shop sell raincoats.',
