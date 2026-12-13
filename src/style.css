@@ -152,3 +152,5 @@ a.go { display: inline-flex; align-items: center; text-decoration: none; } a.go:
 /* Golf, bowling and the arcade */
 #play-view { display: block; width: min(100%, 78vh); margin: 8px auto; border: 4px solid var(--ink); cursor: pointer; touch-action: none; } #play-help { min-height: 2.4em; text-align: center; } #play-go { min-width: 130px; touch-action: none; }
 @media (max-height: 460px) { #play-view { width: min(100%, 72vh); } #play .card { padding-block: 8px; } #play-help { min-height: 1.2em; } }
+
+#toast.low { top: auto !important; bottom: 18px; } /* song lyrics, clear of the singers */

@@ -29,6 +29,8 @@ Built with Phaser, TypeScript and Vite. There are no image or sound files: the a
 | `src/share.ts` | The picture you can share, drawn on the player's own device |
 | `src/places.ts` | What's inside each building |
 | `src/lodge.ts`, `src/lodge-art.ts` | The water park resort: its rooms, slides, zipline, people and quest |
+| `src/lobby.ts`, `src/neon.ts` | The resort's lobby shows and fireplace, and the arcade's neon, lasers and dance floor |
+| `src/carry.ts` | What you carry for each quest, and how it looks in your hands (spoilers!) |
 | `src/games.ts` | Mini golf, mini bowling and the three arcade games, all played with one button |
 | `src/trees.ts` | The sixteen Christmas trees around the square, each from a different local group |
 | `src/world.ts` | The areas, how they connect, and the county map |

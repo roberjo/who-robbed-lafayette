@@ -22,7 +22,7 @@ const clerk = (id: string, x: number, y: number) => ({ folk: who(id, x, y - 20),
 
 const paige = s('Paige, Front Desk');
 const BAND: Lock = { quest: 'lodge', step: 1, say: [n('A friendly beep and a red light. This door wants a wristband.'), n('The front desk gives them out to anybody who checks in.')] };
-const BADGE: Lock = { quest: 'lodge', step: 4, say: [n('STAFF ONLY. Through the little window you can see a mountain of towels with legs.'), n('You’d need a badge, and a good reason.')] };
+const BADGE: Lock = { quest: 'lodge', step: 4, say: [n('STAFF AREA. Through the little window you can see a mountain of towels with legs.'), n('You’d need a badge, and a good reason.')] };
 
 // ---------- The slides and the zipline ----------
 export interface Ride { zone: string; name: string; up?: XY[]; path: XY[]; speed: number; raft: string; color?: string; shout: string; done: string }
@@ -58,12 +58,12 @@ const suite = (name: string, wall: string, floor: [string, string], bed: string,
 // Built on demand: this file and world.ts use each other
 const rooms = (): Record<string, Room> => ({
   'in:lodge': { name: 'The Grand Lobby', cols: 46, rows: 22, wall: '#8a5a36', floor: ['#b98a58', '#ad7f4f'], door: 368, cozy: true,
-    doors: [{ to: 'lodge:staff', x: 60, label: 'STAFF ONLY', lock: BADGE }, { to: 'lodge:shops', x: 180, label: 'SHOPS' }, { to: 'lodge:arcade', x: 300, label: 'ARCADE' }, { to: 'lodge:park', x: 436, label: 'WATER PARK', lock: BAND }, { to: 'lodge:dining', x: 568, label: 'DINING' }, { to: 'lodge:hall', x: 680, label: 'GUEST ROOMS', lock: BAND }],
-    props: [P('frontdesk', 150, 206, [108, 14]), P('fireplace', 590, 200, [96, 22]), P('wolfstatue', 368, 190, [50, 14]), P('couch', 520, 258, [44, 12]), P('couch', 660, 258, [44, 12]), P('logpine', 28, 120, [10, 6]), P('logpine', 706, 120, [10, 6]), P('logpine', 270, 300, [10, 6]), P('logpine', 466, 320, [10, 6]), P('luggage', 250, 206, [26, 10]), P('luggage', 60, 290, [26, 10])],
-    folk: [{ id: 'keeper', look: 'gw-paige', x: 150, y: 186, dir: 0 }, who('gw-milo', 590, 250, 1), who('gw-dad', 100, 270, 2), who('gw-teen', 440, 250, 0)],
-    spots: [{ id: 'keeper', x: 150, y: 186, r: 36, lift: 26 }, spot('gw-fire', 590, 204, 24, 40), spot('gw-statue', 368, 196, 28, 46)],
+    doors: [{ to: 'lodge:staff', x: 60, label: 'STAFF AREA', lock: BADGE }, { to: 'lodge:shops', x: 180, label: 'SHOPS' }, { to: 'lodge:arcade', x: 300, label: 'ARCADE' }, { to: 'lodge:park', x: 436, label: 'WATER PARK', lock: BAND }, { to: 'lodge:dining', x: 568, label: 'DINING' }, { to: 'lodge:hall', x: 680, label: 'GUEST ROOMS', lock: BAND }],
+    props: [P('frontdesk', 150, 206, [108, 14]), P('fireplace', 590, 200, [128, 14]), P('rocker', 536, 254, [20, 8]), P('rocker', 644, 254, [20, 8]), P('cocoa', 590, 292, [22, 8]), P('wolfstatue', 368, 190, [104, 18]), P('couch', 536, 296, [44, 12]), P('couch', 646, 296, [44, 12]), P('logpine', 28, 120, [10, 6]), P('logpine', 706, 120, [10, 6]), P('logpine', 236, 330, [10, 6]), P('logpine', 494, 336, [10, 6]), P('luggage', 250, 206, [26, 10]), P('luggage', 60, 290, [26, 10])],
+    folk: [{ id: 'keeper', look: 'gw-paige', x: 150, y: 186, dir: 0 }, who('gw-milo', 590, 250, 1), who('gw-dad', 100, 270, 2), who('gw-teen', 486, 200, 0), who('gw-couple', 668, 262, 2, { flip: true }), who('gw-twins', 240, 260, 2)],
+    spots: [{ id: 'keeper', x: 150, y: 186, r: 36, lift: 26 }, spot('gw-fire', 590, 204, 24, 40), spot('gw-statue', 368, 196, 30, 96)],
     lights: [{ x: 590, y: 190, r: 120, color: 'warm' }, { x: 150, y: 170, r: 90, color: 'gold' }, { x: 368, y: 160, r: 110, color: 'gold' }],
-    paint: (g, r) => { ell(g, '#8c2f2a', 368, 250, 92, 44); ell(g, '#c9764a', 368, 250, 84, 38); ell(g, '#8c2f2a', 368, 250, 70, 30); paw(g, 368, 250, '#f2d9a8'); for (const x of [120, 240, 368, 502, 624]) { r('#5a3a22', x - 5, 0, 10, 44); r('#75502f', x - 3, 0, 3, 44); } } },
+    paint: (g, r) => { ell(g, '#5a3a22', 590, 250, 84, 40); ell(g, '#c98a52', 590, 250, 80, 37); ell(g, '#2f5a4a', 590, 250, 70, 31); ell(g, '#c98a52', 590, 250, 48, 20); ell(g, '#a8452f', 590, 250, 42, 17); ell(g, '#8c2f2a', 368, 250, 92, 44); ell(g, '#c9764a', 368, 250, 84, 38); ell(g, '#8c2f2a', 368, 250, 70, 30); paw(g, 368, 250, '#f2d9a8'); for (const x of [120, 240, 368, 502, 624]) { r('#5a3a22', x - 5, 0, 10, 44); r('#75502f', x - 3, 0, 3, 44); } } },
 
   'lodge:park': { name: 'The Indoor Water Park', cols: 58, rows: 42, wall: '#3f8f9c', floor: ['#cfe9ea', '#c0dfe2'], door: 464, doors: [{ to: 'lodge', x: 466, label: 'POOL', at: { x: 640, y: 420 } }],
     water: parkWater, flow: (x, y) => { if (!river(x, y)) return [0, 0]; const a = Math.atan2((y - RIVER.y) / 98, (x - RIVER.x) / 220); return [-Math.sin(a) * 34, Math.cos(a) * 20]; },
@@ -86,9 +86,9 @@ const rooms = (): Record<string, Room> => ({
       sign(g, 'SLIDES', 206, 60, '#fff7e2', 2);
     } },
 
-  'lodge:arcade': { name: 'The Arcade', cols: 40, rows: 20, wall: '#3a2a5c', floor: ['#3f3560', '#382e57'], door: 320, doors: [{ to: 'lodge:golf', x: 70, label: 'MINI GOLF' }, { to: 'lodge:bowl', x: 570, label: 'BOWLING' }],
-    props: [P('cabhowl', 180, 120, [34, 14]), P('cabclaw', 290, 120, [34, 14]), P('cabskee', 410, 124, [40, 26]), P('cab0', 110, 200, [22, 12]), P('cab1', 140, 200, [22, 12]), P('cab2', 170, 200, [22, 12]), P('cab2', 300, 206, [22, 12]), P('cab0', 330, 206, [22, 12]), prizes.prop, P('plushwall', 540, 150, [72, 10])],
-    folk: [prizes.folk, who('gw-kid', 154, 222, 1)], spots: [spot('gw-howl', 180, 126, 24, 44), spot('gw-claw', 290, 126, 24, 44), spot('gw-skee', 410, 130, 26, 44), spot('gw-cabs', 316, 212, 22, 36), prizes.spot],
+  'lodge:arcade': { name: 'The Arcade', cols: 40, rows: 20, wall: '#1a1236', floor: ['#1e163f', '#191236'], door: 320, doors: [{ to: 'lodge:golf', x: 70, label: 'MINI GOLF' }, { to: 'lodge:bowl', x: 570, label: 'BOWLING' }],
+    props: [P('djbooth', 90, 288, [68, 14]), P('speaker', 36, 290, [24, 12]), P('speaker', 144, 290, [24, 12]), P('airhockey', 412, 284, [68, 16]), P('pinball', 490, 124, [24, 14]), P('pinball', 604, 136, [24, 14]), P('pinball', 40, 128, [24, 14]), P('cab1', 360, 206, [22, 12]), P('cab0', 390, 206, [22, 12]), P('cabhowl', 180, 120, [34, 14]), P('cabclaw', 290, 120, [34, 14]), P('cabskee', 410, 124, [40, 26]), P('cab0', 110, 200, [22, 12]), P('cab1', 140, 200, [22, 12]), P('cab2', 170, 200, [22, 12]), P('cab2', 300, 206, [22, 12]), P('cab0', 330, 206, [22, 12]), prizes.prop, P('plushwall', 540, 150, [72, 10])],
+    folk: [prizes.folk, who('gw-kid', 154, 222, 1), who('gw-dj', 90, 268)], spots: [spot('gw-howl', 180, 126, 24, 44), spot('gw-claw', 290, 126, 24, 44), spot('gw-skee', 410, 130, 26, 44), spot('gw-cabs', 316, 212, 22, 36), prizes.spot, spot('gw-dj', 90, 272, 38, 30), spot('gw-hockey', 412, 290, 24, 40)],
     lights: [{ x: 180, y: 100, r: 70, color: 'pink' }, { x: 290, y: 100, r: 70, color: 'cool' }, { x: 410, y: 100, r: 70, color: 'gold' }, { x: 540, y: 170, r: 80, color: 'pink' }],
     paint: (_g, r, w, h) => { for (let i = 0; i < 130; i++) r(['#f08ab0', '#5cc3e2', '#f2c53d', '#8fe05a'][i % 4], 12 + (i * 131) % (w - 24), 58 + (i * 71) % (h - 74), i % 3 + 2, 2); } },
 
@@ -119,11 +119,35 @@ const rooms = (): Record<string, Room> => ({
   'lodge:camp': suite('The Campout Suite', '#3f5f7c', ['#7fae5c', '#77a555'], 'tentbed', 'gw-smores', [P('campfire', 144, 160, [20, 8])], [spot('gw-campfire', 144, 164, 22, 24)], (_g, r, w) => { r('#26364f', 8, 0, w - 16, 43); for (let i = 0; i < 40; i++) r('#fff4c8', 12 + (i * 61) % 266, 3 + (i * 17) % 36, 1, 1); }),
   'lodge:cabin': suite('The Log Cabin Suite', '#9a6238', ['#b57c4a', '#a97244'], 'bigbed', 'gw-owl', [P('rocker', 144, 170, [20, 8]), P('lanternlamp', 144, 84, [8, 6])], [spot('gw-rocker', 144, 174, 20, 24)], (_g, r, w) => { for (let y = 0; y < 43; y += 8) { r('#b5774a', 8, y, w - 16, 7); r('#7a4a2a', 8, y + 7, w - 16, 1); } }),
 
-  'lodge:staff': { name: 'Behind the Scenes', cols: 52, rows: 25, wall: '#8d979c', floor: ['#a9b0b2', '#a0a8aa'], door: 416,
-    props: [P('washer', 50, 108, [26, 12]), P('washer', 80, 108, [26, 12]), P('dryer', 110, 108, [26, 12]), P('dryer', 140, 108, [26, 12]), P('towelpile', 60, 180, [22, 8]), P('towelpile', 96, 190, [22, 8]), P('pumps', 330, 110, [90, 14]), P('pipes', 450, 84, [60, 10]), P('kitchenline', 650, 110, [124, 14]), P('cafetable', 110, 320, [22, 10]), P('couch', 190, 310, [44, 12]), P('costume', 690, 300, [24, 8]), P('shelf', 560, 290, [40, 12]), P('shelf', 604, 290, [40, 12]), P('housecart', 280, 240, [34, 10])],
-    folk: [who('gw-laundry', 170, 146, 2, { flip: true }), who('gw-pumps', 330, 140), who('gw-chef', 650, 140), who('gw-break', 150, 324, 2, { flip: true }), who('gw-wolfy', 730, 306)],
-    spots: [spot('gw-dryers', 125, 112, 20, 34), spot('gw-dials', 376, 114, 22, 34), spot('gw-found', 582, 296, 26, 28), spot('gw-costume', 690, 304, 20, 34), spot('gw-board', 300, 60, 22, 10)],
-    paint: (g, r) => { for (const [t, x] of [['LAUNDRY', 100], ['PUMP ROOM', 400], ['KITCHEN', 650]] as const) plank(g, r, t, x, 8); r('#2a1f2d', 282, 8, 34, 26); r('#c98a52', 283, 9, 32, 24); for (const [x, y, c] of [[286, 12, '#fff'], [298, 11, '#f2c53d'], [306, 20, '#f08ab0'], [288, 22, '#9fdcf0']] as const) r(c, x, y, 8, 8); for (let x = 24; x < 800; x += 20) r('#f2c53d', x, 218, 10, 3); for (const [t, x] of [['BREAK ROOM', 120], ['LOST AND FOUND', 582], ['COSTUMES', 710]] as const) { r('#2a1f2d', x - signWidth(t) / 2 - 4 | 0, 228, signWidth(t) + 8, 11); sign(g, t, x, 231, '#fff7e2'); } } },
+  'lodge:staff': { name: 'Staff Area', cols: 52, rows: 25, wall: '#7f8a90', floor: ['#a9b0b2', '#a0a8aa'], door: 416,
+    solid: [[244, 52, 12, 108], [532, 52, 12, 108], [232, 236, 10, 96], [536, 236, 10, 96]],
+    props: [P('washer', 34, 108, [26, 12]), P('washer', 64, 108, [26, 12]), P('dryer', 94, 108, [26, 12]), P('dryer', 124, 108, [26, 12]), P('laundrycart', 172, 106, [28, 10]), P('laundrycart', 214, 124, [28, 10]), P('foldtable', 70, 194, [62, 10]), P('towelpile', 26, 150, [22, 8]), P('towelpile', 226, 196, [22, 8]),
+      P('pumps', 330, 110, [90, 14]), P('pipes', 432, 84, [60, 10]), P('pegboard', 496, 56), P('drums', 290, 190, [40, 10]), P('tubestack', 506, 128, [28, 12]), P('tubestack', 500, 190, [28, 12]), P('wetfloor', 420, 168, [10, 6]),
+      P('kitchenline', 640, 110, [124, 14]), P('fridge', 790, 108, [38, 14]), P('dishrack', 566, 106, [26, 12]), P('preptable', 700, 190, [58, 10]), P('boxes', 800, 200, [40, 14]),
+      P('vending', 32, 282, [30, 12]), P('coffeebar', 96, 276, [44, 10]), P('lockers', 190, 280, [60, 10]), P('cafetable', 90, 336, [22, 10]), P('couch', 180, 344, [44, 12]), P('cafetable', 40, 372, [22, 10]),
+      P('housecart', 286, 254, [34, 10]), P('housecart', 330, 254, [34, 10]), P('boxes', 284, 372, [40, 14]), P('mopbucket', 372, 250, [18, 8]), P('golfcart', 492, 270, [50, 14]), P('boxes', 506, 370, [40, 14]),
+      P('lostshelf', 574, 292, [42, 12]), P('lostshelf', 622, 292, [42, 12]), P('boxes', 600, 376, [40, 14]), P('headshelf', 702, 284, [60, 10]), P('vanity', 786, 292, [42, 12]), P('costume', 676, 350, [24, 8]), P('costume', 706, 350, [24, 8]), P('trunk', 794, 366, [36, 12])],
+    folk: [who('gw-laundry', 158, 150, 2, { flip: true }), who('gw-folder', 70, 180), who('gw-pumps', 340, 142), who('gw-tech', 470, 140, 1), who('gw-chef', 640, 142), who('gw-break', 146, 346, 2), who('gw-wolfy', 752, 326)],
+    spots: [spot('gw-dryers', 109, 112, 20, 34), spot('gw-dials', 376, 114, 22, 34), spot('gw-found', 598, 298, 28, 44), spot('gw-costume', 690, 354, 22, 40), spot('gw-board', 300, 60, 22, 10), spot('gw-vending', 32, 288, 20, 46), spot('gw-lockers', 190, 286, 24, 40), spot('gw-vanity', 786, 298, 22, 50), spot('gw-cart', 492, 276, 26, 40), spot('gw-waffles', 700, 196, 24, 30)],
+    lights: [{ x: 330, y: 90, r: 90, color: 'cool' }, { x: 640, y: 90, r: 100, color: 'warm' }, { x: 786, y: 260, r: 60, color: 'gold' }],
+    paint: (g, r) => {
+      // Every department has its own floor, worn in its own way
+      for (let y = 52; y < 208; y += 12) for (let x = 8; x < 244; x += 12) r((x / 12 + y / 12 | 0) % 2 ? '#bcd6de' : '#a9c8d2', x, y, 12, 12);
+      for (let y = 52; y < 208; y += 8) for (let x = 256; x < 532; x += 8) { r('#6f7a80', x, y, 8, 8); r('#59636a', x + 2, y + 2, 4, 4); } for (const [x, w] of [[268, 128], [430, 60]]) { r('#4a90d966', x, 112, w, 12); r('#9fdcf088', x + 10, 115, w - 34, 1); }
+      for (let y = 52; y < 208; y += 14) for (let x = 544; x < 824; x += 14) r((x / 14 + y / 14 | 0) % 2 ? '#f4efe2' : '#b8483c', x, y, 14, 14);
+      for (let y = 238; y < 396; y += 10) for (let x = 8; x < 232; x += 20) { r('#b98a58', x, y, 20, 10); r('#a97a4a', x, y + 9, 20, 1); r('#a97a4a', x + (y % 20 ? 5 : 15), y, 1, 9); }
+      r('#6b3f5c', 650, 238, 174, 158); for (let y = 244; y < 394; y += 12) for (let x = 656; x < 820; x += 12) r(y % 24 === 4 ? '#7c4c6c' : '#f2c53d55', x + y % 24 / 2, y, 2, 2);
+      // Pipes, ducts and caged lights, because nobody out front ever has to see them
+      r('#2a1f2d', 8, 10, 816, 13); r('#b9c4cc', 8, 11, 816, 11); r('#e6eef0', 8, 12, 816, 2); for (let x = 40; x < 820; x += 52) { r('#8d979c', x, 10, 4, 13); } r('#2a1f2d', 8, 27, 816, 6); r('#4a90d9', 8, 28, 816, 4); r('#2a1f2d', 8, 35, 816, 5); r('#e0483e', 8, 36, 816, 3);
+      for (const x of [196, 494, 760]) { r('#2a1f2d', x, 22, 10, 22); r('#4a90d9', x + 1, 22, 8, 21); r('#f2c53d', x - 2, 28, 14, 4); }
+      // Cinder-block dividers
+      for (const [x, y, w, h] of [[244, 40, 12, 120], [532, 40, 12, 120], [232, 224, 10, 108], [536, 224, 10, 108]]) { r('#2a1f2d', x - 1, y, w + 2, h + 1); r('#c4cacc', x, y, w, h - 16); r('#8d979c', x, y + h - 16, w, 15); for (let k = y + 10; k < y + h - 16; k += 10) r('#a9b0b2', x, k, w, 1); }
+      for (const [t, x] of [['LAUNDRY', 126], ['PUMP ROOM', 394], ['KITCHEN', 688]] as const) plank(g, r, t, x, 4);
+      r('#2a1f2d', 282, 8, 34, 30); r('#c98a52', 283, 9, 32, 28); for (const [x, y, c] of [[286, 12, '#fff'], [298, 11, '#f2c53d'], [306, 20, '#f08ab0'], [288, 22, '#9fdcf0'], [297, 27, '#8fe05a']] as const) r(c, x, y, 8, 8);
+      for (let x = 12; x < 820; x += 16) { r('#f2c53d', x, 212, 10, 3); r('#2a1f2d', x + 10, 212, 6, 3); r('#f2c53d', x, 224, 10, 3); r('#2a1f2d', x + 10, 224, 6, 3); } for (const x of [180, 420, 620]) { sign(g, 'CARTS KEEP RIGHT', x, 217, '#5a656a'); }
+      for (const [t, x] of [['BREAK ROOM', 120], ['LOST AND FOUND', 598], ['COSTUMES', 740]] as const) { r('#2a1f2d', x - signWidth(t) / 2 - 4 | 0, 229, signWidth(t) + 8, 11); sign(g, t, x, 232, '#fff7e2'); }
+      r('#00000022', 404, 236, 24, 150); for (let y = 250; y < 380; y += 26) { r('#f2c53d', 415, y, 3, 12); for (let k = 0; k < 4; k++) r('#f2c53d', 415 - k, y - 4 + k, 3 + k * 2, 1); }
+    } },
 });
 const paw = (g: Ctx, x: number, y: number, c: string) => { ell(g, c, x, y + 4, 7, 5); for (const [a, b] of [[-8, -2], [-3, -6], [3, -6], [8, -2]]) ell(g, c, x + a, y + b, 2, 3); };
 const plank = (g: Ctx, r: ReturnType<typeof painter>, text: string, x: number, y: number) => { const w = signWidth(text) * 2 + 14; r('#2a1f2d', x - w / 2, y, w, 18); r('#c98a52', x - w / 2 + 1, y + 1, w - 2, 16); r('#e0a870', x - w / 2 + 1, y + 1, w - 2, 2); sign(g, text, x, y + 4, '#2a1f2d', 2); };
@@ -145,13 +169,11 @@ export function lodge(id: string): Zone | undefined {
   const w = R.cols * T, h = R.rows * T + 8, mid = R.door, parent = Object.keys(built).find(k => built![k].doors?.some(d => d.to === id)), back: Exit = parent
     ? { box: [mid - 14, h - 8, 28, 20], to: parent, at: { x: built[parent].doors!.find(d => d.to === id)!.x, y: 72 } }
     : { box: [mid - 14, h - 8, 28, 20], to: 'lodge', at: { x: 496, y: 236 } };
-  // Nobody gets to wander around behind a counter
-  const behind = (R.spots ?? []).filter(q => q.r === 36).map(q => { const k = q.id === 'keeper' ? 58 : 34; return [q.x - k, q.y - 60, k * 2, 62] as Box; });
   const doors = R.doors ?? [], foot = (z: string): XY => { const q = built![z]; return { x: q.door, y: q.rows * T + 8 - 24 }; };
   return zone({
     id, name: R.name, w, h, inside: true, start: { x: mid, y: h - 24 }, props: R.props, folk: R.folk ?? [], spots: R.spots ?? [], water: R.water ?? (() => false), flow: R.flow,
     lights: [{ x: w / 2, y: 100, r: 130, color: 'gold' }, ...R.lights ?? []],
-    extra: (x, y) => y < WALL && !doors.some(d => Math.abs(x - d.x) < 11 && y > 40) || x < 8 || x > w - 8 || y > h - 10 && Math.abs(x - mid) > 13 || hit(R.solid ?? [], x, y) || hit(behind, x, y),
+    extra: (x, y) => y < WALL && !doors.some(d => Math.abs(x - d.x) < 11 && y > 40) || x < 8 || x > w - 8 || y > h - 10 && Math.abs(x - mid) > 13 || hit(R.solid ?? [], x, y),
     exits: [back, ...doors.map(d => ({ box: [d.x - 11, 40, 22, 16] as Box, to: d.to, at: d.at ?? foot(d.to), lock: d.lock }))],
     ground: () => {
       const [c, g] = canvas(w, h), r = painter(g);
@@ -161,7 +183,7 @@ export function lodge(id: string): Zone | undefined {
       r('#2a1f2d', 0, WALL - 9, w, 2); r('#00000030', 0, WALL - 7, w, 5);
       for (const d of doors) {
         r('#2a1f2d', d.x - 14, 14, 28, 39); r('#7a4a2a', d.x - 12, 16, 24, 36); r('#1d1822', d.x - 9, 20, 18, 32); r('#f2c53d66', d.x - 9, 44, 18, 8);
-        const sw = signWidth(d.label) + 8; r('#2a1f2d', d.x - sw / 2 | 0, 3, sw, 11); r(d.lock ? '#a8452f' : '#f2c53d', (d.x - sw / 2 | 0) + 1, 4, sw - 2, 9); sign(g, d.label, d.x, 6, d.lock ? '#fff7e2' : '#2a1f2d');
+        const sw = signWidth(d.label) * 2 + 12, sx = Math.max(10, Math.min(w - 10 - sw, d.x - sw / 2 | 0)); r('#2a1f2d', sx, 0, sw, 17); r(d.lock ? '#a8452f' : '#f2c53d', sx + 1, 1, sw - 2, 15); sign(g, d.label, sx + sw / 2 | 0, 4, d.lock ? '#fff7e2' : '#2a1f2d', 2);
       }
       for (const x of [0, w - 8]) r('#2a1f2d', x, 0, 8, h);
       r('#2a1f2d', 0, h - 10, mid - 14, 10); r('#2a1f2d', mid + 14, h - 10, w - mid, 10); r('#4f7c4a', mid - 13, h - 22, 26, 12); r('#79b06a', mid - 11, h - 20, 22, 8);
@@ -192,9 +214,11 @@ const TALKS: Record<string, (h: LodgeHost) => Page[]> = {
   // The lobby
   'gw-milo': () => [s('Milo, Age Six')('My wolf’s name is Biscuit. He can howl, but only at night, and only in my head.')],
   'gw-dad': () => { const v = s('A Dad With Nine Bags'); return [v('We’re here for one night.'), n('He sets down a cooler, a wagon and a second, smaller wagon.'), v('They’re so excited. I’m so excited. I haven’t been down a slide in thirty years.')]; },
+  'gw-couple': () => [s('A Couple in Matching Robes')('We came for one night in October.'), n('It’s unclear which October.')],
+  'gw-twins': () => [s('Twins, Age Seven')('Guess which one of us is older.'), n('You guess. You’re wrong. You guess the other one. Also wrong. They high-five.')],
   'gw-teen': () => { const v = s('A Teenager'); return [v('I’m too old for this place.'), n('They have on wolf ears, face paint and a cape.'), v('What.')]; },
-  'gw-fire': () => [n('A stone fireplace two stories tall. Somebody’s grandmother is asleep in front of it with a smile on her face and ears on her head.')],
-  'gw-statue': h => [n('A bronze mother wolf and two pups, looking up. The pups’ noses are shiny from ten thousand small hands.'), { text: 'Every night the whole lobby howls together. You could start early.', choices: [{ label: 'Howl', then: [n('', { run: () => { h.howl(); return 'You howl. There’s a short silence. Then every child in the building howls back. Then every parent.'; } }), n('You’re in the pack now. That’s how it works. There’s no paperwork.')] }, { label: 'Pat a nose', then: [n('Ten thousand and one.')] }] }],
+  'gw-fire': () => [n('A stone fireplace two stories tall, with a pine garland, a row of candles and a carved wolf keeping watch. You hold out your hands. Every part of you that was cold, isn’t.')],
+  'gw-statue': h => [n('A bronze mother wolf and her two pups, heads thrown back, mid-howl. The pups’ noses are worn to gold by ten thousand small hands. The plaque says “THE PACK.”'), { text: 'Every night the whole lobby howls together. You could start early.', choices: [{ label: 'Howl', then: [n('', { run: () => { h.howl(); return 'You howl. There’s a short silence. Then every child in the building howls back. Then every parent.'; } }), n('You’re in the pack now. That’s how it works. There’s no paperwork.')] }, { label: 'Pat a nose', then: [n('Ten thousand and one.')] }] }],
   // The water park
   'gw-kudzu': h => rideAsk(h, 'kudzu', 'THE KUDZU DROP. “Grows on you fast.” It goes down. That’s the whole idea.'),
   'gw-gentle': h => rideAsk(h, 'gentle', 'GRANDMA’S SHORTCUT. “Takes a little longer. You’ll be glad you came.”'),
@@ -208,6 +232,8 @@ const TALKS: Record<string, (h: LodgeHost) => Page[]> = {
   'gw-howl': h => gameAsk(h, 'howl', undefined, 'HOWL AT THE MOON. A ring of lights spins around. Stop it on the moon for the big tickets.'),
   'gw-claw': h => gameAsk(h, 'claw', undefined, 'THE CLAW. It swings back and forth over a heap of prize capsules. This one, they swear, is honest.'),
   'gw-skee': h => gameAsk(h, 'skee', undefined, 'ROLL-A-BALL. Five balls, five rings. A softer roll than you’d think.'),
+  'gw-dj': () => { const v = s('DJ Fenris'); return [v('WHAT?'), n('You say hello.'), v('WHAT?'), n('You say it louder.'), v('THANKS! I MADE IT MYSELF!'), n('You nod on the beat. DJ Fenris points at you with both paws. You’ve never been cooler than this.')]; },
+  'gw-hockey': () => [n('Air hockey. Two brothers have been tied, six to six, since Thursday. Neither one will blink.')],
   'gw-cabs': () => [n('A racing game. The high score belongs to “NANA.” So do the next nine.')],
   'gw-kid': () => [s('A Very Focused Kid')('Can’t talk. Last life.'), n('You stand there quietly and respect it.')],
   'gw-prizes': h => [s('Marcus, Prize Counter')(h.tickets ? 'A customer! I love this part.' : 'No tickets yet? Win some on the games, the golf or the lanes. I’ll be right here.'), ...h.tickets ? [counter(h)] : []],
@@ -243,6 +269,13 @@ const TALKS: Record<string, (h: LodgeHost) => Page[]> = {
   'gw-chef': () => { const v = s('Sous Chef Tomás'); return [v('Nine hundred waffles before ten in the morning. I can do it by sound now.'), n('He closes his eyes, tilts his head, and flips one perfectly.')]; },
   'gw-break': () => { const v = s('Carly, On Break'); return [v('Best part of the job? First-timers. They come around the corner, see the slides and just stop walking.'), v('You did it, too. I saw you. Everybody does it.')]; },
   'gw-wolfy': () => { const v = s('The Person Inside the Wolf'); return [v('Four shows a day. It’s a hundred degrees in the suit.'), v('Yesterday a little girl told the wolf a secret. I’ll never tell. I’d do this for free.')]; },
+  'gw-folder': () => { const v = s('Marisol, Laundry'); return [v('Thirds, then half, then half again. Eleven seconds.'), n('You try one. It takes a minute and looks like a burrito. Marisol puts it on the pile anyway.'), v('Somebody’s going to love that one.')]; },
+  'gw-tech': () => { const v = s('Sal, Slide Technician'); return [v('Every morning, before we open, I have to ride every slide. For safety.'), n('They try to keep a straight face.'), v('For SAFETY.')]; },
+  'gw-vending': () => [n('A vending machine. Somebody has taped a note to B4: “DON’T. It’s Ray’s.” Everything else is free for staff.')],
+  'gw-lockers': () => [n('Staff lockers, covered in kids’ drawings. One is of the whole crew holding hands with a wolf. It’s signed, “THANK YOU FOR THE WATER.”')],
+  'gw-vanity': () => [n('A mirror with light bulbs all the way around. On it, in lipstick: “YOU ARE SOMEBODY’S FAVORITE PART OF TODAY.”')],
+  'gw-cart': () => [n('A golf cart with a siren taped to the roof. The sign says “EMERGENCY WAFFLES.”')],
+  'gw-waffles': () => [n('A tower of waffles, still steaming. It’s gone by the time you look again. Another one is in its place.')],
   'gw-dryers': () => [n('Dryer six. Through the round window: towel, towel, towel, sock, towel.')],
   'gw-dials': () => [n('A wall of dials: WAVES, RIVER, BUCKET. The bucket one has a smiley face drawn on it.')],
   'gw-found': () => [n('LOST AND FOUND: forty-one goggles, one wedding ring, with a note that says “He’s on his way,” and a single roller skate.')],

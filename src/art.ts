@@ -2,6 +2,8 @@
 import type Phaser from 'phaser';
 import type { Holiday, Season } from './season';
 import { LODGE_ART, lodgeFront } from './lodge-art';
+import { CARRY_ART } from './carry';
+import { NEON_ART } from './neon';
 
 export type Ctx = CanvasRenderingContext2D;
 const INK = '#2a1f2d';
@@ -49,7 +51,7 @@ export function sign(g: Ctx, text: string, cx: number, y: number, color: string,
 export const signWidth = (t: string) => [...t].reduce((a, c) => a + (c === ' ' ? 2 : GLYPHS[c].length / 5) + 1, -1);
 
 // ---------- People: 16x24, three directions by three frames ----------
-export interface Look { skin: string; hair: string; shirt: string; pants: string; hat?: string; beard?: string; glasses?: boolean; skirt?: boolean; apron?: string; bun?: boolean }
+export interface Look { skin: string; hair: string; shirt: string; pants: string; hat?: string; beard?: string; glasses?: boolean; skirt?: boolean; apron?: string; bun?: boolean; ears?: boolean; crew?: boolean; wolf?: boolean }
 const FRONT = [
   '.....KKKKKK.....', '....KHHHHHHK....', '...KHHHHHHHHK...', '...KHHHHHHHHK...', '...KHHHSSHHHK...', '...KHSSSSSSHK...',
   '...KSESSSSESK...', '...KSESSSSESK...', '....KSSSSSSK....', '....KKSSSSKK....', '...KTTTSSTTTK...', '..KTTTTTTTTTTK..',
@@ -76,6 +78,12 @@ function person(g: Ctx, ox: number, dir: number, frame: number, L: Look) {
   if (L.bun) box(g, L.hair, ox + (dir === 2 ? 2 : 6), oy - 2 + (dir === 2 ? 3 : 0), 4, 4);
   if (L.beard && dir !== 1) { rect(g, L.beard, ox + (dir ? 7 : 5), oy + 8, dir ? 4 : 6, 2); }
   if (L.glasses && dir !== 1) { rect(g, '#e8f4ff', ox + (dir ? 10 : 4), oy + 6, 2, 1); if (!dir) { rect(g, '#e8f4ff', ox + 10, oy + 6, 2, 1); rect(g, INK, ox + 6, oy + 6, 4, 1); } }
+  if (L.crew) { // the lodge uniform: forest green, a gold neckerchief and a white paw
+    rect(g, '#f2c53d', ox + (dir === 2 ? 6 : 5), oy + 10, dir === 2 ? 4 : 6, 1); if (!dir) rect(g, '#f2c53d', ox + 7, oy + 11, 2, 1);
+    const x = ox + (dir === 0 ? 9 : 7), y = oy + 12; if (dir !== 2) { rect(g, '#fffaf0', x, y + 1, 2, 1); rect(g, '#fffaf0', x - 1, y - (dir ? 1 : 0), 1, 1); rect(g, '#fffaf0', x + 2, y - (dir ? 1 : 0), 1, 1); if (dir) { rect(g, '#fffaf0', x - 1, y + 1, 4, 1); rect(g, '#fffaf0', x, y - 2, 2, 1); } }
+  }
+  if (L.wolf) { if (!dir) { rect(g, '#f4efe2', ox + 6, oy + 7, 4, 2); rect(g, INK, ox + 7, oy + 7, 2, 1); rect(g, '#f4efe2', ox + 6, oy + 12, 4, 3); } else if (dir === 2) { rect(g, '#f4efe2', ox + 10, oy + 7, 3, 2); rect(g, INK, ox + 13, oy + 7, 1, 1); rect(g, L.shirt, ox + 2, oy + 13, 3, 2); } else { rect(g, INK, ox + 6, oy + 13, 4, 5); rect(g, L.hair, ox + 7, oy + 13, 2, 4); } }
+  if (L.ears) for (const i of dir === 2 ? [5] : [3, 10]) { rect(g, INK, ox + i, oy - 2, 4, 5); rect(g, '#8d97a5', ox + i + 1, oy - 1, 2, 4); if (dir !== 1) rect(g, '#f0b8c4', ox + i + 1, oy, 1, 2); }
   if (L.apron && dir === 0) { rect(g, L.apron, ox + 6, oy + 11, 4, 5); }
 }
 export const PEOPLE: Record<string, Look> = {
@@ -365,8 +373,18 @@ function goose() {
   }
   return c;
 }
-/** Someone to stand behind each counter. The same id always gets the same outfit. */
+/** Everyone at the lodge: staff in uniform, and guests, most of whom have given in and put on the ears. */
+const CREW = 'paige valet poolguard guard snack prizes starter lanes buffet grill sweets gifts swim candy house laundry pumps chef break crew0 crew1 folder tech dj'.split(' '), BARE = ['poolguard', 'guard', 'chef', 'putter', 'dad', 'guest2'];
 function stranger(id: string): Look {
+  const L = randomLook(id), who = id.slice(3); if (!id.startsWith('gw-')) return L;
+  if (who === 'dj') return { skin: '#6b7482', hair: '#4a5160', shirt: '#1d1822', pants: '#2a2440', ears: true, wolf: true };
+  if (who === 'mascot' || who === 'wolfy') { const suit = { shirt: '#8d97a5', pants: '#7d8796', wolf: true, ears: true }; return who === 'wolfy' ? { ...L, ...suit, wolf: undefined, hat: undefined, bun: undefined } : { skin: '#b9c1cc', hair: '#8d97a5', ...suit }; }
+  if (/^(milo|kid|twins|bowler|teen|pup\d)$/.test(who)) { L.beard = undefined; if (L.hair === '#c9c3cc') L.hair = '#7a3b1e'; }
+  const crew = CREW.includes(who), ears = !BARE.includes(who);
+  return { ...L, ears, crew, ...(ears ? { hat: undefined, bun: undefined } : {}), ...(crew ? { shirt: who.endsWith('guard') ? '#d0392f' : '#2f6b4a', pants: who.endsWith('guard') ? '#2b4a6b' : '#b89a68', skirt: undefined, apron: ['chef', 'buffet', 'grill', 'sweets'].includes(who) ? '#fffaf0' : undefined } : {}) };
+}
+/** Someone to stand behind each counter. The same id always gets the same outfit. */
+function randomLook(id: string): Look {
   let h = [...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 11);
   const pick = <T,>(a: T[]) => { h = (h * 1103515245 + 12345) >>> 0; return a[(h >>> 8) % a.length]; };
   return {
@@ -470,7 +488,7 @@ export function makeArt(t: Phaser.Textures.TextureManager, extras: string[], sea
     const tx = t.addCanvas(k, c)!;
     for (let i = 0; i < 9; i++) tx.add(i, 0, i * 16, 0, 16, 24);
   }
-  for (const [k, [w, h, draw]] of Object.entries({ ...simple, ...LODGE_ART })) { const [c, g] = canvas(w, h); draw(g); t.addCanvas(k, c); }
+  for (const [k, [w, h, draw]] of Object.entries({ ...simple, ...LODGE_ART, ...NEON_ART, ...Object.fromEntries(Object.entries(CARRY_ART).map(([k, v]) => ['held-' + k, v])) })) { const [c, g] = canvas(w, h); draw(g); t.addCanvas(k, c); }
   t.addCanvas('tree0', tree(0, season)); t.addCanvas('tree1', tree(1, season)); t.addCanvas('statue', statue()); t.addCanvas('truck', truck());
   ['#d8372f', '#5d8fd0', '#f4ead0', '#4d6b58'].forEach((b, i) => t.addCanvas('car' + i, car(b, 0)));
   ['dale0', 'dale1', 'dale2'].forEach((k, d) => t.addCanvas(k, car('#e8a33a', d)));

@@ -12,6 +12,9 @@ import { AGAIN, AIR, BARRED, BREAK, CARD, CURED, LOST, MILESTONES, OUTBREAK, POU
 import { Horde } from './zombies';
 import { RIDES, curve, lodgeRoom, lodgeTalk, wayTo, type LodgeHost, type Ride } from './lodge';
 import { Arcade } from './games';
+import { Lobby, SHOWS } from './lobby';
+import { Neon } from './neon';
+import { carrying } from './carry';
 import { TREES, drawTree, treeTalk } from './trees';
 import { fillShare, type Brag } from './share';
 import { Hazards } from './hazards';
@@ -41,7 +44,8 @@ export class World extends Phaser.Scene {
   sky: Sky = 'clear'; private skyLeft = 120; private skyAmt = 0;
   spots: Spot[] = []; near: Spot | null = null; night = false;
   holidays: Holiday[] = [];
-  hazards!: Hazards; horde!: Horde; arcade!: Arcade;
+  hazards!: Hazards; horde!: Horde; arcade!: Arcade; lobby!: Lobby; neon!: Neon;
+  private held!: Img; private lastQuest?: string; private lift = 0; private head = 0;
   /** Whooshing down a slide or along the zipline. Nothing else can happen meanwhile. */
   ride?: { ride: Ride; path: { x: number; y: number }[]; climb: number; i: number; raft: Img };
   private after?: () => void;              // what a conversation sets off once it's over
@@ -109,6 +113,7 @@ export class World extends Phaser.Scene {
     const share = (won: boolean) => { this.ui.close(); void fillShare(this.brag(won), t => this.ui.toast(t)); this.ui.open('share'); };
     $('end-share').onclick = () => share(this.ui.lastCard === CURED.title); $('pack-share').onclick = () => share(false);
 
+    this.lobby = new Lobby(this); this.neon = new Neon(this); this.held = this.add.image(0, 0, 'held-biscuit').setOrigin(.5, 1).setVisible(false);
     this.arcade = new Arcade(n => { const all = this.quests.tickets = (this.quests.tickets ?? 0) + n; this.save(); return all; });
     const { ui } = this;
     ui.playerLow = () => (this.p.y - this.cameras.main.scrollY) / this.cameras.main.height > .62;
@@ -140,7 +145,7 @@ export class World extends Phaser.Scene {
     const before = new Set(this.textures.getTextureKeys());
     this.holidays = holidaysOn(today());
     this.sky = roll(today(), this.clock / 60); this.skyAmt = 1; this.skyLeft = 150;
-    makeArt(this.textures, [...Object.keys(PLACES), ...'paige milo dad teen valet poolguard guard nana snack prizes kid starter putter lanes bowler buffet grill sweets family gifts swim candy house laundry pumps chef break wolfy'.split(' ').map(k => 'gw-' + k), 'pieguy', 'sound', 'fan', 'randy', 'captain', 'stargazer', 'guard', 'professor', 'frisbee', 'gardener', 'volley', 'tennis', 'soccer', 'coach', ...Array.from({ length: 6 }, (_, i) => 'crowd' + i), ...HOLIDAYS.map(h => 'h-' + h.id)], seasonOf(today()), this.holidays);
+    makeArt(this.textures, [...Object.keys(PLACES), ...'paige milo dad teen valet poolguard guard nana snack prizes kid starter putter lanes bowler buffet grill sweets family gifts swim candy house laundry pumps chef break wolfy couple twins crew0 crew1 mascot folder tech dj guest0 guest1 guest2 guest3 pup0 pup1 pup2 pup3 pup4 pup5 pup6 pup7 pup8'.split(' ').map(k => 'gw-' + k), 'pieguy', 'sound', 'fan', 'randy', 'captain', 'stargazer', 'guard', 'professor', 'frisbee', 'gardener', 'volley', 'tennis', 'soccer', 'coach', ...Array.from({ length: 6 }, (_, i) => 'crowd' + i), ...HOLIDAYS.map(h => 'h-' + h.id)], seasonOf(today()), this.holidays);
     const pig = this.textures.get('spark'); if (pig) pig.setFilter(Phaser.Textures.FilterMode.NEAREST);
     this.textures.addCanvas('rim', rim()); this.textures.addCanvas('steps', steps());
     this.artKeys = this.textures.getTextureKeys().filter(k => !before.has(k));
@@ -168,7 +173,7 @@ export class World extends Phaser.Scene {
   private keep<O extends Phaser.GameObjects.GameObject>(o: O) { this.objs.push(o); return o; }
   private put(key: string, x: number, y: number) { return this.keep(this.add.image(x, y, key).setOrigin(.5, 1).setDepth(y)); }
   private unload() {
-    this.hazards.clear(); this.horde.clear(); if (this.stand) this.stopStand(); this.ride = undefined; this.objs.forEach(o => o.destroy());
+    this.hazards.clear(); this.horde.clear(); if (this.stand) this.stopStand(); this.ride = undefined; this.lobby?.clear(); this.neon?.clear(); this.objs.forEach(o => o.destroy());
     this.objs = []; this.folk = []; this.drops = []; this.birds = []; this.flies = []; this.bursts = []; this.units = []; this.kids = []; this.clues = {}; this.glows = []; this.near = null; this.tintWater = undefined; this.loot = []; this.lootIn = 1.5; this.balls = []; this.twinkles = []; this.chests = {}; this.marks = [];
   }
   travel(to: { zone: string; x: number; y: number }) {
@@ -176,11 +181,12 @@ export class World extends Phaser.Scene {
     const z = this.zone = getZone(to.zone) ?? getZone('square')!;
     this.p.x = to.x; this.p.y = to.y; this.boat = false; this.spots = z.spots.map(s => ({ ...s })); this.glows = [...z.lights];
     this.keep(this.add.image(0, 0, this.art('ground-' + z.id, z.ground)).setOrigin(0).setDepth(-10).setTint(this.outbreak && !z.inside ? 0xbcbd92 : 0xffffff));
-    const sick = this.outbreak && !z.inside; document.body.classList.toggle('outbreak', this.outbreak && (sick || this.revealed));
+    document.body.classList.toggle('indoors', !!z.inside); const sick = this.outbreak && !z.inside; document.body.classList.toggle('outbreak', this.outbreak && (sick || this.revealed));
     for (const b of z.buildings) { const d = doorOf(b), img = this.put(this.art('b-' + b.id, () => buildingArt(b)), d.x, d.y); if (sick) { img.setTint(0xb4b696); this.put(this.art('boards-' + b.id, () => boards(b, SIGNS[b.id])), d.x, d.y).setDepth(d.y + .05); } }
     for (const q of z.props) { const img = this.put(q.key, q.x, q.y); if (sick && q.key !== 'lamp') img.setTint(/^tree/.test(q.key) ? 0xa08c64 : /^(car|flowers)/.test(q.key) ? 0x8c8a74 : 0xc4c4a4); if (q.key === 'bleachers') img.setDepth(q.y - q.solid![1]); } // sort bleachers by their back edge, so fans sit on them
     for (const r of z.ramps) this.keep(this.add.image(r.water.x * .35 + r.spot.x * .65, r.water.y * .35 + r.spot.y * .65 + (r.water.x === r.spot.x ? 0 : 22), 'kayak').setDepth(-3));
     for (const f of z.folk) this.person(f);
+    if (z.id === 'in:lodge') this.lobby.open(); if (z.id === 'lodge:arcade') this.neon.open();
     if (z.over) this.keep(this.add.image(0, 0, this.art('over-' + z.id, z.over)).setOrigin(0).setDepth(9300));
     if (sick) this.wreck();
     this.balls = (sick ? [] : z.rallies).map(b => ({ ...b, img: this.put(b.key, b.a.x, b.a.y) }));
@@ -213,7 +219,7 @@ export class World extends Phaser.Scene {
   private person(f: Person) {
     if (this.outbreak && !this.zone.inside && !SURVIVORS[f.id]) return;
     const shadow = this.keep(this.add.image(f.x, f.y, 'shadow').setDepth(-5));
-    this.folk.push({ img: this.put(f.look ?? f.id, f.x, f.y).setFrame(f.dir * 3).setFlipX(!!f.flip), shadow, f });
+    this.folk.push({ img: this.put(f.look ?? f.id, f.x, f.y).setFrame(f.dir * 3).setFlipX(!!f.flip).setScale(/^gw-(milo|kid|twins|bowler)$/.test(f.id) ? .8 : 1), shadow, f });
     if (!f.mute && !this.spots.some(s => s.id === f.id)) this.spots.push({ id: f.id, x: f.x, y: f.y, r: 24, lift: 26, when: f.when });
   }
   private loadSquare() {
@@ -336,12 +342,14 @@ export class World extends Phaser.Scene {
   private advance(q: Quest) {
     const k = this.pack, t = stepOf(q, this.quests); if (!t) return;
     if (t.need) k.items[t.need]--; if (t.gives) k.gear[t.gives] = true;
+    const had = carrying(this.quests).map(h => h.name); this.lastQuest = q.id;
     const first = !this.quests[q.id], at = this.quests[q.id] = (this.quests[q.id] ?? 0) + 1;
     if (at >= q.steps.length) {
       k.cash += q.cash ?? 0; for (const [i, c] of Object.entries(q.items ?? {})) k.items[i as Item] += c!; if (q.gear) k.gear[q.gear] = true; if (q.heal) this.dignity = this.hearts;
       const loot = [q.cash && `$${q.cash}`, ...Object.entries(q.items ?? {}).map(([i, c]) => `${ITEM_INFO[i as Item].name} ×${c}`), q.gear && GEAR_INFO[q.gear].name].filter(Boolean).join(', ');
       this.note = q === FINALE ? '' : `Side quest done: ${q.name}! ${loot ? `You got ${loot}.` : ''}`; sfx.jingle();
     } else { this.note = q === FINALE ? '' : first ? `New side quest: ${q.name}` : `${q.name}: updated`; sfx.select(); }
+    if (carrying(this.quests, q.id).some(h => !h.quiet && !had.includes(h.name))) { this.lift = 2.2; sfx.jingle(); }
     if (q === OUTBREAK && at === BREAK) this.infect();
     this.markQuests(); this.hud(true); this.refresh(); this.save();
   }
@@ -463,6 +471,7 @@ export class World extends Phaser.Scene {
     const sick = this.outbreak && this.revealed;
     let pages: Page[];
     if (step) pages = short ? step.lack! : step.say(this.night);
+    else if (id === 'gw-show') { const q = this.lobby.show, S = SHOWS[q?.n ?? 0]; pages = [{ text: `${S.name}! Nine kids, two counselors and a six-foot wolf. One of the kids points at the empty spot beside them.`, choices: [{ label: 'Join in', then: [{ text: '', run: () => { this.lobby.dancing = 5; this.dignity = this.hearts; sfx.jingle(); this.hud(true); return S.join; } }] }, { label: 'Clap along', then: [{ text: 'You clap on one and three. A counselor gently moves you to two and four.' }] }] }]; }
     else if (id.startsWith('tree:')) pages = treeTalk(+id.slice(5), this.quests.ribbon ?? 0, () => { this.quests.ribbon = +id.slice(5) + 1; sfx.jingle(); this.save(); });
     else if (id.startsWith('gw-')) pages = sick && SURVIVORS[id] || lodgeTalk(id, this.lodgeHost())!;
     else if (id in ITEMS) pages = ITEMS[id as keyof typeof ITEMS](this.flags);
@@ -563,7 +572,8 @@ export class World extends Phaser.Scene {
       row(`Food: ${Math.round(k.belly)}%`, k.belly > 60 ? 'You’re well fed. This drops slowly, and at zero you slow down.' : k.belly > 25 ? 'You could eat. At zero you slow down.' : 'You’re hungry. Find a restaurant or eat a boxed lunch.'),
       row(`Outside: ${temp}°, ${SKY[this.sky].name.toLowerCase()}`, wet && !k.gear.raincoat ? 'You need a raincoat, or you’ll lose hearts. The shoe store and the bait shop sell them.' : temp < 42 && !k.gear.coat ? 'You need something warm, or you’ll lose hearts. Try Y Knot Yarn or the boutique.' : 'You’re dressed for it.'),
       row(`Clues: ${clues} of 3`, clues === 3 ? 'You found everything in the fountain.' : 'The three boxes under your goal. They fill in as you find what’s floating in the fountain.'));
-    $('pack').replaceChildren(...bug, row(`$${k.cash}`, 'Spending money. Look down: the town drops change.'), ...gear, ...items);
+    const quest = carrying(this.quests, this.lastQuest).reverse().map(h => row(h.name, h.note));
+    $('pack').replaceChildren(...bug, ...quest, row(`$${k.cash}`, 'Spending money. Look down: the town drops change.'), ...gear, ...items);
   }
   private tell(k: keyof typeof NEEDS, time: number, every = 45) { if ((this.told[k] ?? -1e9) + every * 1000 > time) return false; this.told[k] = time; this.ui.toast(NEEDS[k]); return true; }
   /** Hunger, cold, rain, batteries, and whatever is lying on the ground. */
@@ -710,6 +720,11 @@ export class World extends Phaser.Scene {
     this.hero.setPosition(hx, hy + (this.boat ? 2 : wet ? 5 : 0)).setDepth(p.y).setFrame(p.dir * 3 + (this.boat ? 0 : step)).setFlipX(p.flip).setAlpha(this.safe && !still.matches && (time / 90 | 0) % 2 ? .35 : 1);
     if (wet || this.boat) this.hero.setCrop(0, 0, 16, 18); else this.hero.setCrop();
     if (this.ride) this.hero.setDepth(9400);
+    if (z.id === 'in:lodge') { this.lobby.update(dt, time); if (this.lobby.dancing && !this.walk && !still.matches) { const b = time / 1000 * 2.2, m = b % 4 | 0; this.hero.setPosition(hx + (m === 1 ? 3 : m === 3 ? -3 : 0), hy - Math.round(Math.abs(Math.sin(b * Math.PI)) * 4)).setFrame((m % 2 ? 2 : 0) * 3 + 1 + (b | 0) % 2).setFlipX(m === 3); } }
+    const [people, music] = ({ 'in:lodge': [1, 1], 'lodge:park': [1, 0], 'lodge:arcade': [.7, .75], 'lodge:dining': [.9, .6], 'lodge:shops': [.4, .8], 'lodge:hall': [.1, .6], 'lodge:golf': [.4, .6], 'lodge:bowl': [.7, .4] } as Record<string, [number, number]>)[z.id] ?? [0, 0]; sfx.lodge(people, music, z.id === 'in:lodge' ? this.lobby.mood : z.id === 'lodge:arcade' ? 'house' : 'lounge'); if (z.id === 'lodge:arcade') this.neon.update(time);
+    // Quest things: lifted overhead when you get one, then carried in both hands
+    const load = carrying(this.quests, this.lastQuest).filter(h => !h.quiet).pop(), up = this.lift > 0; if (up && !this.ui.busy) this.lift -= dt;
+    this.held.setVisible(!!load && !this.boat && !this.ride); if (load && this.held.visible) { if (this.held.texture.key !== 'held-' + load.key) this.held.setTexture('held-' + load.key); if (up) this.hero.setFrame(0); this.held.setPosition(hx + (up || p.dir < 2 ? 0 : p.flip ? -6 : 6), up ? hy - 24 : hy - (wet ? 1 : 4)).setDepth(p.y + (up || p.dir !== 1 ? .3 : -.3)); }
     this.shade.setPosition(hx, hy - 1).setVisible(!wet && !this.boat && !this.ride);
     this.ripple.setPosition(hx, hy - 1).setDepth(p.y + .1).setVisible(wet).setScale(1 + Math.sin(time / 180) * .12, 1);
     this.kayak.setPosition(hx, hy - 2).setDepth(p.y - .1).setVisible(this.boat);
@@ -753,6 +768,7 @@ export class World extends Phaser.Scene {
     this.look(still.matches ? 1 : 1 - Math.exp(-dt * 9));
     this.drawWeather(dt, time); this.drawLight(dt, time);
     if (time > this.hudAt) { this.hudAt = time + 400; this.hud(); }
+    if (z.inside) this.headroom();
   }
   private stepPlayer(mx: number, my: number, v: number, dt: number) {
     const p = this.p, ox = p.x, oy = p.y;
@@ -765,6 +781,11 @@ export class World extends Phaser.Scene {
     if (Math.abs(mx) === 1 && (Math.abs(my) < 1 || p.dir === 2)) { p.dir = 2; p.flip = mx < 0; } else if (my) { p.dir = my < 0 ? 1 : 0; p.flip = false; }
     this.walk += dt * 8;
   }
+  /** Indoors the camera can look above the north wall, so the doors and signs there clear the status box and buttons. */
+  private headroom() {
+    if (this.ui.busy) return; const c = this.game.canvas.getBoundingClientRect(); if (!c.height) return;
+    const low = Math.max(...['quest', 'buttons'].map(id => $(id).getBoundingClientRect().bottom)); this.head = Math.max(0, Math.ceil((low - c.top + 6) * this.cameras.main.height / c.height));
+  }
   private look(k: number) {
     const cam = this.cameras.main;
     if (this.ui.modal?.id === 'title' && this.zone.id === 'square') { // pose the statue beside (or under) the title
@@ -772,7 +793,7 @@ export class World extends Phaser.Scene {
       this.cx = F.x - (wide ? cam.width * .24 : 0); this.cy = wide ? F.y - 8 : F.y + 10 - cam.height * .24;
     } else { this.cx += (this.p.x - this.cx) * k; this.cy += (this.p.y - 12 - this.cy) * k; }
     const fit = (c: number, size: number, view: number) => Math.round(size <= view ? (size - view) / 2 : Math.min(size - view, Math.max(0, c - view / 2)));
-    cam.setScroll(fit(this.cx, this.zone.w, cam.width), fit(this.cy, this.zone.h, cam.height));
+    cam.setScroll(fit(this.cx, this.zone.w, cam.width), this.zone.inside ? Math.round(this.zone.h + this.head <= cam.height ? (this.zone.h + this.head - cam.height) / 2 - this.head : Math.max(-this.head, Math.min(this.zone.h - cam.height, this.cy - (cam.height + this.head) / 2))) : fit(this.cy, this.zone.h, cam.height));
   }
 
   // ---------- Time, daylight and weather ----------

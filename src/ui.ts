@@ -126,8 +126,8 @@ export class UI {
     this.peek(true); this.peekTimer = window.setTimeout(() => this.peek(false), 5000);
   }
   private toastTimer = 0;
-  toast(text: string) {
-    $('toast').textContent = text; $('toast').classList.add('on');
+  toast(text: string, low = document.body.classList.contains('indoors')) {
+    $('toast').textContent = text; $('toast').classList.toggle('low', low); $('toast').classList.add('on');
     clearTimeout(this.toastTimer); this.toastTimer = window.setTimeout(() => $('toast').classList.remove('on'), 1400 + text.length * 28);
   }
 }
