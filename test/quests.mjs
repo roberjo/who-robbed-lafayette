@@ -1,13 +1,13 @@
 // Plays every side quest, the last chapter (both endings) and a food truck shift, in real Chrome.
 import { createServer } from 'vite';
 import { chromium } from 'playwright-core';
-const shots = process.env.SHOTS, server = await createServer({ server: { port: 5198, host: '127.0.0.1' }, logLevel: 'error' });
-await server.listen();
+const shots = process.env.SHOTS, server = await createServer({ cacheDir: 'node_modules/.vite-quests', server: { port: 0, host: '127.0.0.1' }, logLevel: 'error' });
+await server.listen(); const site = `http://127.0.0.1:${server.httpServer.address().port}/`; // any free port, so two runs never mix
 const browser = await chromium.launch({ channel: 'chrome' }), errors = [], fail = m => { throw new Error(m); };
 try {
   const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
   page.on('pageerror', e => errors.push(e.message)); page.on('console', m => m.type() === 'error' && errors.push(m.text()));
-  await page.goto('http://127.0.0.1:5198/'); await page.waitForSelector('#start:visible'); await page.waitForTimeout(400); await page.click('#start'); await page.waitForTimeout(500);
+  await page.goto(site); await page.waitForSelector('#start:visible'); await page.waitForTimeout(400); await page.click('#start'); await page.waitForTimeout(500);
   const get = expr => page.evaluate(`(s => ${expr})(window.game.scene.getScene('world'))`), snap = n => shots && page.screenshot({ path: `${shots}/${n}.png` });
   // Talk to the end. `pick` chooses an answer from each menu; the default is the first.
   const talk = async (pick = () => 0) => {
@@ -41,7 +41,7 @@ try {
     const room = t.at.startsWith('in:') ? t.at : t.at.includes('@') ? 'in:' + t.at.split('@')[1] : t.at === 'cushion' ? 'den:vault' : t.zone, id = t.at.startsWith('in:') ? 'keeper' : t.at.split('@')[0];
     await get(`(s.clock = ${t.night ? 22 : 13} * 60, s.travel({ zone: '${room}', x: -50, y: -50 }), 0)`); await page.waitForTimeout(120); if (await page.isVisible('#dialog')) await talk();
     const ok = await get(`(() => { const q = s.spots.find(q => q.id === '${id}'); if (!q) return 'no spot'; for (let r = 8; r < q.r + 4; r += 3) for (let a = 0; a < 24; a++) { const x = q.x + Math.cos(a / 24 * 6.283) * r, y = q.y + Math.sin(a / 24 * 6.283) * r; if (!s.free(x, y)) continue; const n = s.spots.filter(k => s.present(k) && Math.hypot(k.x - x, k.y - y) < k.r).sort((m, k) => Math.hypot(m.x - x, m.y - y) - Math.hypot(k.x - x, k.y - y))[0]; if (n === q) { s.p.x = x; s.p.y = y; return ''; } } return 'cannot stand by it'; })()`);
-    if (ok) fail(`${id} in ${room}: ${ok}`); await page.waitForTimeout(120); if (await get('s.near?.id') !== id) fail(`next to ${id} but the button targets ${await get('s.near?.id')}`);
+    if (ok) fail(`${id} in ${room}: ${ok}`); for (let i = 0; i < 40 && await get('s.near?.id') !== id; i++) await page.waitForTimeout(50); if (await get('s.near?.id') !== id) fail(`next to ${id} but the button targets ${await get('s.near?.id')}`);
   };
   const play = async (id, pick) => {
     for (let t; t = await stepAt(id);) {
