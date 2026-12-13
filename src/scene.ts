@@ -14,7 +14,7 @@ import { RIDES, curve, lodgeRoom, lodgeTalk, wayTo, type LodgeHost, type Ride } 
 import { Arcade } from './games';
 import { Lobby, SHOWS } from './lobby';
 import { Neon } from './neon';
-import { carrying } from './carry';
+import { carrying, STRAYS } from './carry';
 import { TREES, drawTree, treeTalk } from './trees';
 import { fillShare, type Brag } from './share';
 import { Hazards } from './hazards';
@@ -172,9 +172,10 @@ export class World extends Phaser.Scene {
   // ---------- Moving between areas ----------
   private keep<O extends Phaser.GameObjects.GameObject>(o: O) { this.objs.push(o); return o; }
   private put(key: string, x: number, y: number) { return this.keep(this.add.image(x, y, key).setOrigin(.5, 1).setDepth(y)); }
+  private strays: { img: Phaser.GameObjects.Image; there: (state: Record<string, number>) => boolean }[] = [];
   private unload() {
     this.hazards.clear(); this.horde.clear(); if (this.stand) this.stopStand(); this.ride = undefined; this.lobby?.clear(); this.neon?.clear(); this.objs.forEach(o => o.destroy());
-    this.objs = []; this.folk = []; this.drops = []; this.birds = []; this.flies = []; this.bursts = []; this.units = []; this.kids = []; this.clues = {}; this.glows = []; this.near = null; this.tintWater = undefined; this.loot = []; this.lootIn = 1.5; this.balls = []; this.twinkles = []; this.chests = {}; this.marks = [];
+    this.objs = []; this.folk = []; this.drops = []; this.birds = []; this.flies = []; this.bursts = []; this.units = []; this.kids = []; this.clues = {}; this.glows = []; this.near = null; this.tintWater = undefined; this.loot = []; this.lootIn = 1.5; this.balls = []; this.twinkles = []; this.chests = {}; this.marks = []; this.strays = [];
   }
   travel(to: { zone: string; x: number; y: number }) {
     this.unload();
@@ -186,6 +187,7 @@ export class World extends Phaser.Scene {
     for (const q of z.props) { const img = this.put(q.key, q.x, q.y); if (sick && q.key !== 'lamp') img.setTint(/^tree/.test(q.key) ? 0xa08c64 : /^(car|flowers)/.test(q.key) ? 0x8c8a74 : 0xc4c4a4); if (q.key === 'bleachers') img.setDepth(q.y - q.solid![1]); } // sort bleachers by their back edge, so fans sit on them
     for (const r of z.ramps) this.keep(this.add.image(r.water.x * .35 + r.spot.x * .65, r.water.y * .35 + r.spot.y * .65 + (r.water.x === r.spot.x ? 0 : 22), 'kayak').setDepth(-3));
     for (const f of z.folk) this.person(f);
+    this.strays = STRAYS.filter(t => t.zone === z.id).map(t => ({ img: this.put(t.key, t.x, t.y), there: t.there }));
     if (z.id === 'in:lodge') this.lobby.open(); if (z.id === 'lodge:arcade') this.neon.open();
     if (z.over) this.keep(this.add.image(0, 0, this.art('over-' + z.id, z.over)).setOrigin(0).setDepth(9300));
     if (sick) this.wreck();
@@ -335,6 +337,7 @@ export class World extends Phaser.Scene {
       const door = z.buildings.find(q => q.id === b); if (door) { const d = doorOf(door); add(t.at, d.x, d.y - 34); continue; }
       const spot = this.spots.find(s => this.keyFor(s.id) === t.at); if (spot) add(t.at, spot.x, spot.y - spot.lift - 6);
     }
+    for (const t of this.strays) t.img.setVisible(t.there(this.quests));
     if (!QUESTS.some(q => this.live(q) && stepOf(q, this.quests)!.pickup?.zone === z.id)) { this.questImg?.destroy(); this.questImg = undefined; }
     if (z.id === 'square') { this.cockade?.destroy(); if (this.flags.home) this.cockade = this.keep(this.add.image(F.x + 11, F.y - 67, 'cockade').setDepth(F.y + 10.1)); }
   }

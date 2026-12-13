@@ -4,6 +4,7 @@ import type { Holiday, Season } from './season';
 import { LODGE_ART, lodgeFront } from './lodge-art';
 import { CARRY_ART } from './carry';
 import { NEON_ART } from './neon';
+import { EXHIBITS, JARS, ODDS } from './exhibits';
 
 export type Ctx = CanvasRenderingContext2D;
 const INK = '#2a1f2d';
@@ -488,7 +489,9 @@ export function makeArt(t: Phaser.Textures.TextureManager, extras: string[], sea
     const tx = t.addCanvas(k, c)!;
     for (let i = 0; i < 9; i++) tx.add(i, 0, i * 16, 0, 16, 24);
   }
-  for (const [k, [w, h, draw]] of Object.entries({ ...simple, ...LODGE_ART, ...NEON_ART, ...Object.fromEntries(Object.entries(CARRY_ART).map(([k, v]) => ['held-' + k, v])) })) { const [c, g] = canvas(w, h); draw(g); t.addCanvas(k, c); }
+  const sets = [simple, LODGE_ART, NEON_ART, { masonjars: JARS }, ODDS, Object.fromEntries(Object.entries(EXHIBITS).map(([k, e]) => ['ex-' + k, [e.w ?? 52, e.h ?? 54, e.draw] as const])), Object.fromEntries(Object.entries(CARRY_ART).map(([k, v]) => ['held-' + k, v]))], names = sets.flatMap(q => Object.keys(q)), twice = names.find((k, i) => names.indexOf(k) !== i);
+  if (twice) console.error(`two pictures are both named “${twice}”`); // the second would quietly replace the first
+  for (const [k, [w, h, draw]] of sets.flatMap(q => Object.entries(q))) { const [c, g] = canvas(w, h); draw(g); t.addCanvas(k, c); }
   t.addCanvas('tree0', tree(0, season)); t.addCanvas('tree1', tree(1, season)); t.addCanvas('statue', statue()); t.addCanvas('truck', truck());
   ['#d8372f', '#5d8fd0', '#f4ead0', '#4d6b58'].forEach((b, i) => t.addCanvas('car' + i, car(b, 0)));
   ['dale0', 'dale1', 'dale2'].forEach((k, d) => t.addCanvas(k, car('#e8a33a', d)));

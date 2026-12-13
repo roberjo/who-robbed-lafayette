@@ -1,4 +1,5 @@
 // The map: what is in each area, and what you can bump into.
+import { dress } from './exhibits';
 import { GRASS, canvas, ell, rnd, sign, type Building, type Ctx } from './art';
 import { seasonOf, today } from './season';
 import { PLACES, type Kind } from './places';
@@ -297,8 +298,8 @@ function hills(): Zone {
   // Clipped boxwood lettering, after the mottos in the real garden
   const letters = canvas(150, 12); sign(letters[1], 'GOD IS LOVE', 75, 1, '#000', 2);
   const hedges: Prop[] = []; for (let j = 0; j < MAZE.length; j++) for (let i = 0; i < 21; i++) if (wide(i, j)) hedges.push(P('hedge', mx + i * cell + 8, my + j * cell + 16));
-  const props = [...hedges,
-    P('pool', 600, 330, [66, 26]), ...[[402, 250], [476, 250], [402, 330], [476, 330], [402, 410], [476, 410], [402, 490], [476, 490]].map(([x, y]) => P('topiary', x, y, [10, 6])),
+  const props = [...hedges, P('sundial', mx + 11.5 * cell, my + 3.5 * cell + 1), P('mazebench', mx + 10.4 * cell, my + 3.5 * cell + 5), P('pool', 600, 330, [66, 26]), P('frog', 612, 331),
+    ...[[402, 250], [476, 250], [402, 330], [476, 330], [402, 410], [476, 410], [402, 490], [476, 490]].map(([x, y]) => P('topiary', x, y, [10, 6])),
     ...[[300, 222], [560, 222], [530, 340], [670, 340]].map(([x, y]) => P('urn', x, y, [12, 6])), ...[540, 600, 660, 720].flatMap(x => [P('flowers', x, 400, [30, 10]), P('flowers', x, 470, [30, 10])]),
     ...[[40, 120, 0], [90, 200, 1], [150, 100, 0], [40, 280, 1], [840, 250, 0], [860, 130, 1], [800, 420, 0], [850, 480, 1], [500, 680, 0], [600, 650, 1], [700, 690, 0], [820, 660, 1], [60, 640, 0]].map(([x, y, k]) => P('tree' + k, x, y, [9, 6])),
     ...[[370, 220], [494, 220], [516, 440], [494, 520], [640, 524], [780, 524], [230, 660], [660, 250]].map(([x, y]) => P('lamp', x, y, [6, 4])), P('bench', 660, 290, [28, 8]),
@@ -507,7 +508,7 @@ const KEEPER_REACH = 34;
 function room(id: string, back: Exit): Zone {
   const p = PLACES[id], R = ROOMS[p.kind], w = R.cols * T, h = R.rows * T + 8, mid = w / 2, WALL = 52;
   return zone({
-    id: 'in:' + id, name: '', w, h, inside: true, dark: R.dark, start: { x: mid, y: h - 22 }, props: [...R.props(w, h), ...id === 'whosepie' ? [P('heldpie', 130, 121)] : [], ...id === 'pizza' ? CANDLES.map(([x, y]) => P('candle', x, y + 1)) : []],
+    id: 'in:' + id, name: '', w, h, inside: true, dark: R.dark, start: { x: mid, y: h - 22 }, props: [...dress(id, R.props(w, h).filter(q => id !== 'barn' || q.key !== 'flowers'), R.things), ...id === 'barn' ? [P('masonjars', mid, 70, [180, 8])] : [], ...id === 'whosepie' ? [P('heldpie', 130, 121)] : [], ...id === 'pizza' ? CANDLES.slice(2).map(([x, y]) => P('candle', x, y + 1)) : []],
     extra: (x, y) => y < WALL || x < 8 || x > w - 8 || y > h - 10 && Math.abs(x - mid) > 13,
     folk: [{ id: 'keeper', look: id, ...R.keeper, dir: 0 }, ...R.extras ?? [], ...id === 'whosepie' ? [{ id: 'pieguy', look: 'pieguy', x: 130, y: 120, dir: 0 as const }] : []],
     spots: [{ id: 'keeper', ...R.keeper, r: KEEPER_REACH, lift: 26 }, { id: 'thing0', ...R.things[0], r: 22, lift: 26 }, { id: 'thing1', ...R.things[1], r: 22, lift: 26 }, ...id === 'library' ? [{ id: 'papers', x: 214, y: 127, r: 18, lift: 30 }] : []],

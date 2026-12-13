@@ -17,5 +17,7 @@ const out = await p.evaluate(() => {
     if (!z.startsWith('in:')) { zones.push(...s.zone.buildings.map(b => 'in:' + b.id)); for (const e of s.zone.exits) { const at = e.at, to = e.to; s.travel({ zone: to, ...at }); if (Math.hypot(s.p.x - at.x, s.p.y - at.y) > 1) bad.push(z + ' -> ' + to + ': lands on something'); s.travel({ zone: z, x: -50, y: -50 }); } }
   } return bad.join('\n') || 'every spot and exit reachable in ' + zones.length + ' areas'; });
 console.log(out);
+const blank = await p.evaluate(async () => { const { undrawn } = await import('/src/exhibits.ts'), { PLACES } = await import('/src/places.ts'); return undrawn(Object.keys(PLACES).filter(k => PLACES[k].things[0])); });
+console.log(blank.length ? 'described but never drawn: ' + blank.join(', ') : 'every object described indoors is drawn'); if (blank.length) process.exitCode = 1;
 if (!out.startsWith('every') ) { console.error('FAIL'); process.exitCode = 1; }
 await b.close(); await sv.close();

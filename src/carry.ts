@@ -24,6 +24,11 @@ const CARRY: Record<string, [number, number, Held][]> = {
     [2, 4, { key: 'cooler', name: 'Lab cooler', note: 'Something inside goes “clink.” Carry gently.' }], [7, 10, { key: 'sauce', name: 'The sixth sauce', note: 'It’s warm. It isn’t near anything warm.' }],
     [8, 10, { key: 'dish', name: 'Casserole of last resort', note: 'They were just hungry.' }], [9, 10, { key: 'strong', name: 'The strong one', note: 'Legally, a soup.' }], [10, 11, { key: 'antidote', name: 'The antidote', note: 'The color of homecoming. Pour it in the fountain.' }]],
 };
+/** Quest things that lie where the story says they are, until you pick them up: area, where, picture, and whether it is still there. */
+export const STRAYS: { zone: string; x: number; y: number; key: string; there: (state: Record<string, number>) => boolean }[] = [
+  { zone: 'in:annex', x: 150, y: 173, key: 'held-thing', there: s => (s.finale ?? 0) < 5 },
+  { zone: 'in:hotdogs', x: 222, y: 90, key: 'held-cooler', there: s => s.outbreak === 1 },
+];
 /** Everything being carried right now. The newest thing from `last`, the quest just worked on, comes at the end. */
 export function carrying(state: Record<string, number>, last?: string): Held[] {
   const of = (id: string) => CARRY[id].filter(([a, b]) => (state[id] ?? 0) >= a && (state[id] ?? 0) < b).map(q => q[2]);
