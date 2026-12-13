@@ -114,13 +114,13 @@ function square(): Zone {
     water: (x, y) => inEll(x, y, 59, 47),
     extra: (x, y) => (inEll(x, y, 69, 57) && !inEll(x, y, 57, 45) && !(y > F.y && Math.abs(x - F.x) < 13)) || inEll(x, y, 18, 13), // rim (open at the steps), pedestal
     buildings: [
-      { id: 'bank', col: 0, row: 0, w: 7, h: 5, wall: '#b9a58a', trim: '#efe4cc', text: 'FIRST BANK' },
+      { id: 'bank', col: 0, row: 0, w: 7, h: 5, wall: '#b9a58a', trim: '#efe4cc', text: 'LOAN SOME DOVE BANK' },
       { id: 'antiques', col: 7, row: 0, w: 7, h: 5, wall: '#a5523d', trim: '#e3c9a0', text: 'ANTIQUES & REGRETS', awning: '#3f7d5a' },
       { id: 'shoes', col: 14, row: 0, w: 6, h: 5, wall: '#6f88a0', trim: '#e9e2d0', text: 'SHOES', awning: '#d8372f' },
       { id: 'annex', col: 34, row: 0, w: 8, h: 5, wall: '#cfc3ab', trim: '#f4ecd8', text: 'CITY HALL ANNEX ANNEX' },
-      { id: 'yarn', col: 28, row: 0, w: 6, h: 5, wall: '#b86f86', trim: '#f4dfe0', text: 'YARN', awning: '#b565b8' },
-      { id: 'coffee', col: 42, row: 0, w: 6, h: 5, wall: '#7c6a58', trim: '#e6d3b0', text: 'FRULEE COFFEE', awning: '#8a5a3c' },
-      { id: 'records', col: 0, row: 7, w: 6, h: 5, wall: '#4f7c7a', trim: '#e9d8b0', text: 'RECORDS', awning: '#ee7b30' },
+      { id: 'yarn', col: 28, row: 0, w: 6, h: 5, wall: '#b86f86', trim: '#f4dfe0', text: 'Y KNOT YARN', awning: '#b565b8' },
+      { id: 'coffee', col: 42, row: 0, w: 6, h: 5, wall: '#7c6a58', trim: '#e6d3b0', text: 'CAFÉ FRULEÉ', awning: '#8a5a3c' },
+      { id: 'records', col: 0, row: 7, w: 6, h: 5, wall: '#4f7c7a', trim: '#e9d8b0', text: 'VINYL DESTINATION', sub: 'RECORDS', awning: '#ee7b30' },
 { id: 'law', col: 0, row: 15, w: 6, h: 5, wall: '#8f4436', trim: '#d9c3a0', text: 'LAW. ALSO EGGS.' },
       { id: 'barber', col: 0, row: 23, w: 6, h: 5, wall: '#c7b69a', trim: '#f4ecd8', text: 'BARBER', awning: '#d8372f' },
       { id: 'hardware', col: 0, row: 31, w: 6, h: 5, wall: '#9b5a3c', trim: '#dcc59a', text: 'HARDWARE' },

@@ -173,14 +173,14 @@ export const SIDE: Quest[] = [
         ['They taste the same', [n('Gasps. A hat falls off.'), glenda('FINALLY. Turn the dish over, honey.'), ...recipe()]])] },
   ] },
   { id: 'cats', name: 'Six lost cats', items: { candy: 8 }, cash: 10, after: 'One cat, six names, full legal representation.', steps: [
-    { at: 'thing1@coffee', hint: 'Check the community board at Frulee Coffee', say: () => [
+    { at: 'thing1@coffee', hint: 'Check the community board at Café Fruleé', say: () => [
       n('Six LOST CAT posters. Duke. Princess. Mr. Business. Tax Return. Biscuit. Steve.'), n('You step back. You step back further.'), n('It’s the same cat.'),
-      n('At the bottom: one FOUND CAT. “Very smug. Won’t say where it lives. See Bernadette, at Yarn.”', next)] },
-    { at: 'in:yarn', hint: 'Ask Bernadette about the smug cat, at the yarn shop', say: () => [
+      n('At the bottom: one FOUND CAT. “Very smug. Won’t say where it lives. See Bernadette, at Y Knot Yarn.”', next)] },
+    { at: 'in:yarn', hint: 'Ask Bernadette about the smug cat, at Y Knot Yarn', say: () => [
       bern('That’s Princess. She’s mine.'), n('The cat looks at you. The cat knows that you know.'), bern('She sleeps here every night.'), n('Every night?'), bern('Every night until nine. Then she goes out for her “walk.”'), n('You take one of the posters off the stack. Duke belongs to Big Mike, at the barber shop.', next)] },
     { at: 'in:barber', hint: 'Ask Big Mike about Duke, at the barber shop', say: () => [
-      mike('Duke! Best barber’s cat there is. Here every morning, six to nine.'), n('And after nine?'), mike('He’s got a job at the bank.'), n('He says this like it’s normal. The four men nod. It’s normal.', next)] },
-    { at: 'in:bank', hint: 'Ask at the bank about a cat with a job', say: () => [
+      mike('Duke! Best barber’s cat there is. Here every morning, six to nine.'), n('And after nine?'), mike('He’s got a job at Loan Some Dove.'), n('He says this like it’s normal. The four men nod. It’s normal.', next)] },
+    { at: 'in:bank', hint: 'Ask at Loan Some Dove Bank about a cat with a job', say: () => [
       teller('Mr. Business? He’s our assistant manager.'), n('You laugh. The teller doesn’t.'), teller('He approved my car loan.'), n('There’s a tiny desk. It has a tiny nameplate. It’s better than your desk.'), teller('If this is about custody, he has a lawyer.', next)] },
     { at: 'in:law', hint: 'Talk to the cat’s lawyer', say: () => [
       law('My client has six homes, six names and eleven breakfasts. He has broken no laws.'), law('He would like it to continue.'), n('The cat is on the desk. It was not there a second ago. It’s sitting on an egg.'),
@@ -195,7 +195,7 @@ export const SIDE: Quest[] = [
       n('You pick one water lily. You look around. The frog saw everything.'), n('The frog gets in your bag. This wasn’t discussed.'), n('You got a WATER LILY and, it seems, A FROG!', next)] },
     { at: 'rampSign', hint: 'Bring the ghost some lake water, from the boat ramp at West Point Lake', say: () => [
       n('You fill a jar at the ramp. It’s mostly lake, with notes of sunscreen.'), n('There’s a minnow in it. The minnow looks at the frog. The frog looks at the minnow. It’s going to be a long walk.'), n('You got a JAR OF LAKE!', next)] },
-    { at: 'in:records', hint: 'Bring the ghost some music of the people, from the record store', say: () => [
+    { at: 'in:records', hint: 'Bring the ghost some music of the people, from Vinyl Destination Records', say: () => [
       dez('Something “of the people”? For who?'), n('You tell the truth: a dead French general.'), dez('Huh.'), n('It’s a much shorter “huh” than last time.'),
       dez('Give him this. It’s Gus, live at the amphitheater. Just the one word, for forty minutes. But you can hear the crowd behind him. You can hear EVERYBODY.'), n('You got GUS LIVE: “CHECK”!', next)] },
     { at: 'ghost', night: true, hint: 'Bring it all to the ghost, after dark', say: () => [
@@ -248,7 +248,7 @@ const LEADS: Record<string, string> = {
   lodge: '“They finally opened the road out to Great Wolf Lodge. My nephew went down the slide and won’t stop smiling. It’s been a week.”',
   outbreak: '“That clinic over by the library gives new folks a free checkup. In and out. What’s the worst that could happen?”',
   trade: '“Mr. Tuttle’s still got that one shoe. Says somebody could trade it into something, if they had the gumption.”', dale: '“Somebody ought to help Dale. Not me. Somebody.”',
-  casserole: '“Don’t mention casserole in front of Miss Opal. Or Reverend Sue. Or near a window.”', cats: '“Six lost cats on that board at Frulee Coffee. SIX. And I’ve only ever seen the one.”',
+  casserole: '“Don’t mention casserole in front of Miss Opal. Or Reverend Sue. Or near a window.”', cats: '“Six lost cats on that board at Café Fruleé. SIX. And I’ve only ever seen the one.”',
   ghost: '“My cousin saw a ghost at the fountain after dark. Said he was real polite.”', mic: '“Open mic over at Boyd Park some night soon. Gus is desperate.”', goose: '“Randy and that goose are going to end up in court.”',
   truck: '“Renée over at the food truck could use a hand. She pays, too.”', map: '“Somebody threw out a good map, right by the trash can on the square.”',
 };

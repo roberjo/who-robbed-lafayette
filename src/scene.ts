@@ -532,7 +532,7 @@ export class World extends Phaser.Scene {
     if (this.treated.includes(id)) return [{ who, text: 'I already got yours. I’m not a criminal.' }];
     return [{ who, text: 'Trick or treat!', choices: [
       { label: `Give candy (you have ${k.items.candy})`, then: [{ text: '', run: () => {
-        if (!k.items.candy) return 'You have no candy. You offer the spiritual casserole. It is declined. Try the bank, the antique shop or Frulee Coffee.';
+        if (!k.items.candy) return 'You have no candy. You offer the spiritual casserole. It is declined. Try the bank, the antique shop or Café Fruleé.';
         k.items.candy--; this.treated.push(id); sfx.select();
         const lots = this.treated.filter(t => t.startsWith('trick-')).length;
         if (this.zone.id === 'lots' && lots === 6) { this.dignity = this.hearts; k.cash += 10; sfx.jingle(); this.hud(true); return 'That’s every kid in the lot! Both churches vote you Best Trunk. You don’t have a trunk. You win $10 and your DIGNITY BACK.'; }
@@ -561,7 +561,7 @@ export class World extends Phaser.Scene {
     $('how').replaceChildren(
       row(`Dignity: ${Math.max(0, this.dignity)} of ${this.hearts} hearts`, `Your health. Geese, runaway carts, bad weather and the odd zombie cost hearts. A meal or a coffee brings them all back. A boxed lunch, Band-Aid or beer mends one. Closest food: ${this.nearestFood()}.`),
       row(`Food: ${Math.round(k.belly)}%`, k.belly > 60 ? 'You’re well fed. This drops slowly, and at zero you slow down.' : k.belly > 25 ? 'You could eat. At zero you slow down.' : 'You’re hungry. Find a restaurant or eat a boxed lunch.'),
-      row(`Outside: ${temp}°, ${SKY[this.sky].name.toLowerCase()}`, wet && !k.gear.raincoat ? 'You need a raincoat, or you’ll lose hearts. The shoe store and the bait shop sell them.' : temp < 42 && !k.gear.coat ? 'You need something warm, or you’ll lose hearts. Try the yarn shop or the boutique.' : 'You’re dressed for it.'),
+      row(`Outside: ${temp}°, ${SKY[this.sky].name.toLowerCase()}`, wet && !k.gear.raincoat ? 'You need a raincoat, or you’ll lose hearts. The shoe store and the bait shop sell them.' : temp < 42 && !k.gear.coat ? 'You need something warm, or you’ll lose hearts. Try Y Knot Yarn or the boutique.' : 'You’re dressed for it.'),
       row(`Clues: ${clues} of 3`, clues === 3 ? 'You found everything in the fountain.' : 'The three boxes under your goal. They fill in as you find what’s floating in the fountain.'));
     $('pack').replaceChildren(...bug, row(`$${k.cash}`, 'Spending money. Look down: the town drops change.'), ...gear, ...items);
   }

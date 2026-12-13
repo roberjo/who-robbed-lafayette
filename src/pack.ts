@@ -101,9 +101,9 @@ export const FOUND: Record<Item | 'cash', string> = {
   snack: 'A sealed boxed lunch. No name on it. You check twice.', bandage: 'A Band-Aid, still wrapped. The town provides.', candy: 'Candy! Three pieces. You’re not proud, but you’re quick.',
 };
 /** Anywhere you can sit down and eat, which is how you get your dignity back. */
-export const EATS: Record<string, string> = { renee: 'The Curry Man truck', coffee: 'Frulee Coffee', pizza: 'Pizza Zilla', marvelas: 'Marvelas', whosepie: 'Whose Pie', hotdogs: 'Barley Yosef’s', gentrys: 'Gentry’s BBQ', mogers: 'Moger’s Pitcooked', lodge: 'the dining hall, inside Great Wolf Lodge' };
+export const EATS: Record<string, string> = { renee: 'The Curry Man truck', coffee: 'Café Fruleé', pizza: 'Pizza Zilla', marvelas: 'Marvelas', whosepie: 'Whose Pie', hotdogs: 'Barley Yosef’s', gentrys: 'Gentry’s BBQ', mogers: 'Moger’s Pitcooked', lodge: 'the dining hall, inside Great Wolf Lodge' };
 export const NEEDS = {
   hungry: 'You’re getting hungry. Every restaurant can smell it on you.', starving: 'You’re starving. Your feet have slowed down in protest.',
-  cold: 'You’re freezing. Try the yarn shop or the boutique for something warm.', soaked: 'You’re soaked. The shoe store and the bait shop sell raincoats.',
+  cold: 'You’re freezing. Try Y Knot Yarn or the boutique for something warm.', soaked: 'You’re soaked. The shoe store and the bait shop sell raincoats.',
   dark: 'It’s awfully dark. Walt sells flashlights at the hardware store.', dead: 'Your flashlight dies. It needs batteries.', swap: 'You pop fresh batteries in the flashlight.',
 };

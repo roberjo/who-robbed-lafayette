@@ -49,7 +49,7 @@ export const OUTBREAK: Quest = {
       n('Miss Opal is surrounded by a ring of zombies. They’re all sitting down. They all have plates.'), opal('They were just HUNGRY, sugar. Nobody asked them.'),
       opal('That tall one had thirds. I think he’s a Methodist.'), n('You ask for a casserole, to save the county.'), opal('Is that all? Take two. You’re still too thin.'),
       n('You got the CASSEROLE OF LAST RESORT!'), opal('You’ll want something to wake them up, after. That coffee place. It’s nine dollars, so it ought to do SOMETHING.', next)] },
-    { at: 'in:coffee', hint: 'Get the strongest coffee in town from Frulee Coffee', say: () => [
+    { at: 'in:coffee', hint: 'Get the strongest coffee in town from Café Fruleé', say: () => [
       juniper('We’re technically closed for the apocalypse.'), n('Every table is full. Someone’s still writing a sermon. It’s gotten much better.'), juniper('But I do have this.'),
       n('She goes to the back. You hear four locks. She comes out wearing oven mitts.'), juniper('We call it “The Resurrection.” Legally we have to call it a soup.'), n('You got THE STRONG ONE! You smell it, and remember your second-grade locker combination.'),
       juniper('That’s nine dollars.'), n('You look at each other. A zombie presses its face against the window.'), juniper('…It’s on the house.', next)] },

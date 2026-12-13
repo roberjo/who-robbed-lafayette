@@ -27,7 +27,7 @@ export const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646
 
 // ---------- Tiny lettering for signs ----------
 const GLYPHS: Record<string, string> = {
-  A: '010101111101101', B: '110101110101110', C: '011100100100011', D: '110101101101110', E: '111100110100111',
+  A: '010101111101101', B: '110101110101110', C: '011100100100011', D: '110101101101110', E: '111100110100111', É: '111100110100111',
   F: '111100110100100', G: '011100101101011', H: '101101111101101', I: '111010010010111', J: '001001001101010',
   K: '101101110101101', L: '100100100100111', O: '010101101101010', P: '110101110100100', Q: '010101101110011',
   R: '110101110101101', S: '011100010001110', T: '111010010010010', U: '101101101101111', V: '101101101101010',
@@ -42,6 +42,7 @@ export function sign(g: Ctx, text: string, cx: number, y: number, color: string,
   [...text].forEach((c, i) => {
     const w = widths[i];
     if (c !== ' ') [...GLYPHS[c]].forEach((b, k) => { if (b === '1') g.fillRect(x + k % w, y + Math.floor(k / w), 1, 1); });
+    if (c === 'É') { g.fillRect(x + 2, y - 3, 1, 1); g.fillRect(x + 1, y - 2, 1, 1); }
     x += w + 1;
   });
 }
@@ -145,7 +146,7 @@ export function building(b: Building): HTMLCanvasElement {
   const sw = signWidth(b.text) + 8;
   const sy = b.kind === 'church' ? signY + 2 : signY;
   box(g, b.kind === 'theater' ? '#f2c53d' : '#2f2a3a', mid - sw / 2, sy - 1, sw, 11);
-  sign(g, b.text, mid, sy + 2, b.kind === 'theater' ? '#2a1f2d' : '#fff7e2');
+  sign(g, b.text, mid, sy + (b.text.includes('É') ? 3 : 2), b.kind === 'theater' ? '#2a1f2d' : '#fff7e2');
   if (b.sub) { const w = signWidth(b.sub) + 8; box(g, '#d8372f', mid - w / 2, sy + 9, w, 10); sign(g, b.sub, mid, sy + 11, '#fffaf0'); }
   return c;
 }

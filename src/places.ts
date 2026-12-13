@@ -10,7 +10,7 @@ const says = (who: string, ...lines: string[]) => (): Page[] => lines.map(l => l
 const place = (kind: Kind, door: string, keeper: string, lines: string[], a: string, b: string): Place => ({ kind, door, keeper, talk: says(keeper, ...lines), things: [a, b] });
 
 export const PLACES: Record<string, Place> = {
-  bank: place('office', 'First Bank of Somebody’s Cousin. The lobby is colder than the vault.', 'Teller',
+  bank: place('office', 'Loan Some Dove Bank, formerly First Bank of Somebody’s Cousin. A painted dove by the door looks like it has seen your credit score.', 'Teller',
     ['Would you like to open an account?', '*You say no.', 'Would you like a sucker, then?', '*You say yes. You’ve never felt more understood by a financial institution.'],
     'A pen on a chain. The chain is worth more than the pen. The pen doesn’t work.', 'A brochure: “Retirement: It’s Probably Too Late.”'),
   antiques: place('shop', 'Antiques & Regrets. It is your grandmother’s entire kitchen, priced by someone who knows what they have.', 'Loretta',
@@ -22,16 +22,16 @@ export const PLACES: Record<string, Place> = {
   annex: place('office', 'City Hall Annex Annex. Built when the Annex filled up. They are planning an annex. The door’s propped open with some shiny thing. You step over it.', 'Clerk',
     ['To report a stolen item, you’ll need a Form 12.', 'Form 12s were kept in a cabinet.', '*Where’s the cabinet?', 'Stolen.'],
     'A ticket dispenser. You are number 9,004. They are now serving “Doug.”', 'A map of the square with every parking space circled in red. It’s signed “Dale.”'),
-  yarn: place('shop', 'Six women stop knitting and look at you in unison. Then five of them vanish into the back.', 'Bernadette',
+  yarn: place('shop', 'Y Knot Yarn. Six women stop knitting and look at you in unison. Then five of them vanish into the back.', 'Bernadette',
     ['We know why you’re here.', '*You don’t know why you’re here.', 'You’re a 42 long. The sweater will be ready when you need it.'],
     'A half-finished scarf. It’s forty feet long. Nobody will say who it’s for.', 'A basket of yarn and one extremely smug cat.'),
   law: place('office', 'Law office, notary, bail bonds and fresh eggs.', 'Attorney Beaumont',
     ['I can’t discuss the Lafayette case. I represent four of the suspects.', '*There are suspects?', 'There are eggs. Three dollars a dozen.'],
     'Law books, floor to ceiling. One is hollow. It contains an egg.', 'A framed degree from “A Law School.”'),
-  coffee: { ...place('cafe', 'Frulee Coffee. Everyone in here is either writing a sermon or selling a house.', 'Juniper', [],
+  coffee: { ...place('cafe', 'Café Fruleé. Everyone in here is either writing a sermon or selling a house.', 'Juniper', [],
     'A laptop, open to a sermon titled “Thou Shalt Not Regift.” Interesting.', 'The community board: six lost cats, one found cat and a very awkward pattern.'),
     talk: () => [{ who: 'Juniper, Barista', text: 'One small coffee. That’ll perk your dignity right up.', heal: true }, n('It costs nine dollars, and yet: DIGNITY RESTORED.')] },
-  records: place('shop', 'A record store. The owner can tell, just by looking, that you stream.', 'Dez',
+  records: place('shop', 'Vinyl Destination Records. The owner can tell, just by looking, that you stream.', 'Dez',
     ['What are you into?', '*You name a band.', 'Huh.', '*It was the longest “huh” of your life.'],
     'The Local Artists bin. Every album is Gus the sound guy saying “check.”', 'A listening station. It’s playing the hum. There IS a hum.'),
   theater: { kind: 'theater', door: 'Inside is a black box. The arts are thriving.', keeper: 'Stage Manager Fern',
