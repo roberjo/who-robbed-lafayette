@@ -19,7 +19,7 @@ export class UI {
   private full = '';
   private typing = false;
   private closedAt = 0;
-  talking = false;
+  talking = false; lastCard = '';
   /** Is the player near the bottom of the view? If so, talk at the top. */
   playerLow = () => false;
   modal: HTMLElement | null = null;
@@ -99,11 +99,14 @@ export class UI {
     this.modal.hidden = true; this.modal = null; this.closedAt = performance.now();
     (document.activeElement as HTMLElement | null)?.blur();
   }
-  card(title: string, text: string[]) {
+  card(title: string, text: string[], share = false) {
+    $('end-share').hidden = !share; this.lastCard = title;
     $('card-title').textContent = title;
     $('card-text').replaceChildren(...text.map(t => { const p = document.createElement('p'); p.textContent = t; return p; }));
     this.open('end');
   }
+  /** Big seconds in the middle of the screen. */
+  count(secs: number) { $('count').hidden = secs <= 0; $('count').textContent = String(Math.ceil(secs)); }
   hud(goal: string, found: Record<string, boolean>) {
     if ($('goal').textContent !== goal) { $('goal').textContent = goal; this.showGoal(); }
     for (const [k, v] of Object.entries(found)) $('c-' + k).classList.toggle('got', v);
@@ -131,7 +134,7 @@ export class UI {
 
 /** Direction the player wants to go, from the keyboard or the touch stick. */
 export const move = { x: 0, y: 0 };
-export function controls(ui: UI, act: () => void, toggleJournal: () => void, toggleMute: () => void, toggleMap: () => void) {
+export function controls(ui: UI, act: () => void, toggleJournal: () => void, toggleMute: () => void, toggleMap: () => void, punch: () => void) {
   const held = new Set<string>();
   const DIR: Record<string, [number, number]> = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1] };
   const sync = () => { let x = 0, y = 0; held.forEach(k => { x += DIR[k][0]; y += DIR[k][1]; }); move.x = Math.sign(x); move.y = Math.sign(y); };
@@ -144,6 +147,7 @@ export function controls(ui: UI, act: () => void, toggleJournal: () => void, tog
       if (onButton && e.code !== 'KeyE' && e.code !== 'KeyZ') return; // let the focused button have it
       e.preventDefault(); if (!e.repeat) act();
     } else if (e.repeat) return;
+    else if (e.code === 'KeyX' || e.code === 'KeyF') punch();
     else if (e.code === 'KeyJ') toggleJournal();
     else if (e.code === 'KeyM') toggleMap();
     else if (e.code === 'KeyN') toggleMute();
@@ -165,6 +169,7 @@ export function controls(ui: UI, act: () => void, toggleJournal: () => void, tog
   pad.addEventListener('pointerdown', e => { finger = e.pointerId; pad.setPointerCapture(finger); steer(e); });
   pad.addEventListener('pointermove', e => { if (e.pointerId === finger) steer(e); });
   pad.addEventListener('pointerup', release); pad.addEventListener('pointercancel', release);
+  $('punch').addEventListener('pointerdown', e => { e.preventDefault(); punch(); });
   $('act').addEventListener('pointerdown', e => { e.preventDefault(); act(); });
   addEventListener('contextmenu', e => { if ((e.target as HTMLElement).closest?.('#pad')) e.preventDefault(); });
   for (const b of document.querySelectorAll<HTMLElement>('[data-do]')) b.addEventListener('click', () => {

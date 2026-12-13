@@ -2,7 +2,7 @@
 // `keeper` is whoever is in there, and `things` are the two items you can poke.
 import type { Flags, Page } from './story';
 
-export type Kind = 'shop' | 'cafe' | 'office' | 'church' | 'theater' | 'brewery' | 'barber' | 'hall' | 'factory' | 'diner' | 'bbq' | 'library' | 'gallery' | 'concert' | 'mansion' | 'greenhouse';
+export type Kind = 'shop' | 'cafe' | 'office' | 'church' | 'theater' | 'brewery' | 'barber' | 'hall' | 'factory' | 'diner' | 'bbq' | 'library' | 'gallery' | 'concert' | 'mansion' | 'greenhouse' | 'clinic';
 export interface Place { kind: Kind; door: string; keeper: string; talk: (f: Flags) => Page[]; things: [string, string] }
 
 const n = (text: string): Page => ({ text });
@@ -112,6 +112,10 @@ export const PLACES: Record<string, Place> = {
   greenhouse: place('greenhouse', 'The greenhouse. It’s eighty degrees and everything is alive at you.', 'Rosalind, Head Gardener',
     ['That fern’s older than your car. Say hello to it.', '*You say hello to the fern.', 'It likes you. It doesn’t like everybody. It can’t stand Walt.'],
     'An orchid that blooms once a year, for one day. It was yesterday.', 'A row of boxwood cuttings. Each has a name tag. One is named Dale and has been moved nine times.'),
+
+  clinic: place('clinic', 'The Euphony Clinic. The waiting room has nine chairs, eight magazines and one man who’s been here since the last building.', 'Nurse Odom, Front Desk',
+    ['Sign in, sit down, and somebody will be with you shortly.', '*How shortly?', 'We’re a clinic, hon. Time works different in here.'],
+    'A waiting room magazine: “Top 10 Beaches of 2006.” Someone has filled in the crossword with the word “HELP.”', 'A shelf of labeled vials. “BATCH SEVEN.” “BATCH EIGHT.” “DARRELL’S LUNCH.”'),
 
   palace: { kind: 'hall', door: 'The Palace on Dallis. You are underdressed. You were underdressed for the sidewalk.', keeper: 'Vivian, Events',
     talk: f => !f.done

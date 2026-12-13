@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { building as buildingArt, bunting, canvas, ell, makeArt, type Ctx } from './art';
+import { building as buildingArt, boards, bunting, canvas, ell, makeArt, type Ctx } from './art';
 import { CLUE_SPOTS, COUNTY, F, ROADS, SIGHTS, whereIs, SPAWN, doorOf, getZone, rim, steps, type Light, type Person, type Spot, type Zone } from './world';
 import { CARDS, DALE_BARKS, PIE_BARKS, DAWN, DUSK, FAINT, INTRO, ITEMS, JAR, TALK, journal, objective, type Flag, type Flags, type Page } from './story';
 import { PLACES } from './places';
@@ -8,6 +8,9 @@ import { UI, controls, move } from './ui';
 import { FEEDS, FOUND, GEAR_INFO, ITEM_INFO, NEEDS, STOCK, found, newPack, readPack, type Gear, type Item, type Offer } from './pack';
 import { ALL, DEN_TALK, EARL_MAP, LOCKED, SECRETS, bobbins, opened, secretCount, secretJournal, within, type Secret } from './secrets';
 import { ENDINGS, FINALE, QUESTS, SIDE, active, gossip, questJournal, questsDone, shift, stepOf, type Quest } from './quests';
+import { AGAIN, AIR, BARRED, BREAK, CARD, CURED, LOST, MILESTONES, OUTBREAK, POUR, REVEAL, SIGNS, STAND, SURVIVORS, THANKS } from './outbreak';
+import { Horde } from './zombies';
+import { fillShare, type Brag } from './share';
 import { Hazards } from './hazards';
 import * as sfx from './sound';
 
@@ -35,7 +38,12 @@ export class World extends Phaser.Scene {
   sky: Sky = 'clear'; private skyLeft = 120; private skyAmt = 0;
   spots: Spot[] = []; near: Spot | null = null; night = false;
   holidays: Holiday[] = [];
-  hazards!: Hazards;
+  hazards!: Hazards; horde!: Horde;
+  stand = 0;                               // seconds left to hold the fountain
+  private swungAt = 0; private fist!: Img;
+  /** True from the moment something goes “tink” until the cure. */
+  get outbreak() { const at = this.quests.outbreak ?? 0; return at >= BREAK && at < OUTBREAK.steps.length; }
+  private get revealed() { return this.seen.includes('out:reveal'); }
   pack = newPack(); treated: string[] = [];
   get hearts() { return HEARTS + (this.pack.gear.crest ? 1 : 0); }
   quests: Record<string, number> = {};     // steps finished, by quest id
@@ -81,13 +89,27 @@ export class World extends Phaser.Scene {
       hurt: (l, x, y) => this.hurt(l, x, y), toast: l => this.ui.toast(l), viewWidth: () => this.cameras.main.width, geeseAfraid: () => !!this.pack.gear.whistle,
     });
 
+    this.horde = new Horde({
+      get p() { return self.p; }, get zone() { return self.zone; }, get boat() { return self.boat; }, get night() { return self.night; },
+      sprite: (k, x, y) => this.add.image(x, y, k).setOrigin(.5, 1).setDepth(y), view: () => { const c = this.cameras.main; return { x: c.scrollX, y: c.scrollY, w: c.width, h: c.height }; },
+      hurt: (l, x, y) => this.hurt(l, x, y),
+      bonked: (x, y) => {
+        const total = this.quests.bonks = (this.quests.bonks ?? 0) + 1; if (MILESTONES[total]) this.ui.toast(MILESTONES[total]);
+        for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28; this.bursts.push({ img: this.keep(this.add.image(x, y - 14, 'spark').setDepth(9650).setScale(.6)), x, y: y - 14, vx: Math.cos(a) * 40, vy: Math.sin(a) * 30 - 14, t: .7 }); }
+        if (Math.random() < .3 && !this.zone.water(x, y)) { const what = found(this.night, false); this.loot.push({ what, x, y, img: this.put('item-' + what, x, y) }); }
+      },
+    });
+    this.fist = this.add.image(0, 0, 'fist').setVisible(false);
+    const share = (won: boolean) => { this.ui.close(); void fillShare(this.brag(won), t => this.ui.toast(t)); this.ui.open('share'); };
+    $('end-share').onclick = () => share(this.ui.lastCard === CURED.title); $('pack-share').onclick = () => share(false);
+
     const { ui } = this;
     ui.playerLow = () => (this.p.y - this.cameras.main.scrollY) / this.cameras.main.height > .62;
     ui.onFlag = f => { if (this.flags[f]) return; this.flags[f] = true; if (f !== 'met') sfx.jingle(); this.refresh(); this.save(); };
     ui.onHeal = () => { this.dignity = this.hearts; sfx.jingle(); this.hud(true); };
     ui.onTune = () => sfx.tune();
     ui.onWait = w => { const s = sun(today()); this.clock = w === 'night' ? s.set + 75 : Math.max(s.rise + 25, 7 * 60); this.skyLeft = 0; this.treated = []; this.hud(true); };
-    controls(ui, () => this.act(), () => this.toggleJournal(), () => this.mute(), () => this.toggleMap());
+    controls(ui, () => this.act(), () => this.toggleJournal(), () => this.mute(), () => this.toggleMap(), () => this.punch());
     this.almanac();
 
     const saved = this.restore();
@@ -98,7 +120,7 @@ export class World extends Phaser.Scene {
       sfx.unlock();
       if (fresh) { this.flags = {}; this.seen = []; this.bugs = 0; this.quests = {}; this.pack = newPack(); this.treated = []; this.told = {}; this.dignity = this.hearts; this.clock = 15 * 60; this.p.dir = 1; this.travel({ zone: 'square', ...SPAWN }); }
       ui.close(); document.body.classList.add('playing');
-      const hello = () => { this.save(); ui.showGoal(); if (this.holidays[0]) ui.toast(`Happy season of ${this.holidays.map(h => h.name).join(' and ')}!`); };
+      const hello = () => { if (this.outbreak && !this.revealed && !this.zone.inside) return this.reveal(); this.save(); ui.showGoal(); if (this.holidays[0]) ui.toast(`Happy season of ${this.holidays.map(h => h.name).join(' and ')}!`); };
       if (fresh) ui.say(INTRO, hello); else hello();
     };
     $('start').onclick = () => start(true); $('continue').onclick = () => start(false);
@@ -129,7 +151,7 @@ export class World extends Phaser.Scene {
   changeDay() {
     const at = { zone: this.zone.id, x: this.p.x, y: this.p.y };
     this.unload(); this.artKeys.forEach(k => this.textures.remove(k)); this.dress();
-    for (const [o, k] of [[this.hero, 'hero'], [this.shade, 'shadow'], [this.ripple, 'ripple'], [this.kayak, 'kayak'], [this.paddle, 'paddle'], [this.bubble, 'bubble']] as const) o.setTexture(k);
+    for (const [o, k] of [[this.hero, 'hero'], [this.shade, 'shadow'], [this.ripple, 'ripple'], [this.kayak, 'kayak'], [this.paddle, 'paddle'], [this.bubble, 'bubble'], [this.fist, 'fist']] as const) o.setTexture(k);
     this.weather.forEach(w => w.setTexture('rain'));
     this.travel(at); this.hud(true);
   }
@@ -138,19 +160,21 @@ export class World extends Phaser.Scene {
   private keep<O extends Phaser.GameObjects.GameObject>(o: O) { this.objs.push(o); return o; }
   private put(key: string, x: number, y: number) { return this.keep(this.add.image(x, y, key).setOrigin(.5, 1).setDepth(y)); }
   private unload() {
-    this.hazards.clear(); this.objs.forEach(o => o.destroy());
+    this.hazards.clear(); this.horde.clear(); if (this.stand) this.stopStand(); this.objs.forEach(o => o.destroy());
     this.objs = []; this.folk = []; this.drops = []; this.birds = []; this.flies = []; this.bursts = []; this.units = []; this.kids = []; this.clues = {}; this.glows = []; this.near = null; this.tintWater = undefined; this.loot = []; this.lootIn = 1.5; this.balls = []; this.twinkles = []; this.chests = {}; this.marks = [];
   }
   travel(to: { zone: string; x: number; y: number }) {
     this.unload();
     const z = this.zone = getZone(to.zone) ?? getZone('square')!;
     this.p.x = to.x; this.p.y = to.y; this.boat = false; this.spots = z.spots.map(s => ({ ...s })); this.glows = [...z.lights];
-    this.keep(this.add.image(0, 0, this.art('ground-' + z.id, z.ground)).setOrigin(0).setDepth(-10));
-    for (const b of z.buildings) { const d = doorOf(b); this.put(this.art('b-' + b.id, () => buildingArt(b)), d.x, d.y); }
-    for (const q of z.props) { const img = this.put(q.key, q.x, q.y); if (q.key === 'bleachers') img.setDepth(q.y - q.solid![1]); } // sort bleachers by their back edge, so fans sit on them
+    this.keep(this.add.image(0, 0, this.art('ground-' + z.id, z.ground)).setOrigin(0).setDepth(-10).setTint(this.outbreak && !z.inside ? 0xbcbd92 : 0xffffff));
+    const sick = this.outbreak && !z.inside; document.body.classList.toggle('outbreak', this.outbreak && (sick || this.revealed));
+    for (const b of z.buildings) { const d = doorOf(b), img = this.put(this.art('b-' + b.id, () => buildingArt(b)), d.x, d.y); if (sick) { img.setTint(0xb4b696); this.put(this.art('boards-' + b.id, () => boards(b, SIGNS[b.id])), d.x, d.y).setDepth(d.y + .05); } }
+    for (const q of z.props) { const img = this.put(q.key, q.x, q.y); if (sick && q.key !== 'lamp') img.setTint(/^tree/.test(q.key) ? 0xa08c64 : /^(car|flowers)/.test(q.key) ? 0x8c8a74 : 0xc4c4a4); if (q.key === 'bleachers') img.setDepth(q.y - q.solid![1]); } // sort bleachers by their back edge, so fans sit on them
     for (const r of z.ramps) this.keep(this.add.image(r.water.x * .35 + r.spot.x * .65, r.water.y * .35 + r.spot.y * .65 + (r.water.x === r.spot.x ? 0 : 22), 'kayak').setDepth(-3));
     for (const f of z.folk) this.person(f);
-    this.balls = z.rallies.map(b => ({ ...b, img: this.put(b.key, b.a.x, b.a.y) }));
+    if (sick) this.wreck();
+    this.balls = (sick ? [] : z.rallies).map(b => ({ ...b, img: this.put(b.key, b.a.x, b.a.y) }));
     if (!z.inside && !this.seen.includes('at:' + z.id)) this.seen.push('at:' + z.id);
     for (const b of z.birds) this.birds.push({ key: b.key, img: this.put(b.key, b.x, b.y), hx: b.x, hy: b.y, x: b.x, y: b.y, vx: 0, vy: 0, away: 0 });
     if (z.id === 'square') this.loadSquare();
@@ -167,7 +191,18 @@ export class World extends Phaser.Scene {
     if (!this.free(this.p.x, this.p.y)) { this.p.x = z.start.x; this.p.y = z.start.y; }
     this.cx = this.p.x; this.cy = this.p.y; this.wet = z.water(this.p.x, this.p.y - 2); this.flipNight(true);
   }
+  /** Fires, litter and green puddles, in the same places every time. */
+  private wreck() {
+    const z = this.zone, kinds = ['litter', 'goo', 'firebarrel', 'litter', 'tipped', 'goo']; let seed = [...z.id].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7), made = 0;
+    const roll = () => (seed = seed * 1103515245 + 12345 & 0x7fffffff) / 0x7fffffff, want = Math.min(34, z.w * z.h / 17000);
+    for (let i = 0; i < 400 && made < want; i++) {
+      const x = Math.round(30 + roll() * (z.w - 60)), y = Math.round(40 + roll() * (z.h - 70)), key = kinds[made % kinds.length];
+      if (z.water(x, y) || [-16, 0, 16].some(d => z.blocked(x + d, y, false) || z.blocked(x + d, y - 10, false)) || z.spots.some(s => Math.hypot(s.x - x, s.y - y) < 34) || z.exits.some(e => Math.hypot(e.box[0] + e.box[2] / 2 - x, e.box[1] + e.box[3] / 2 - y) < 50)) continue;
+      const img = this.put(key, x, y); if (key !== 'firebarrel' && key !== 'tipped') img.setDepth(-7); if (key === 'firebarrel') this.glows.push({ x, y: y - 20, r: 40, color: 'warm' }); made++;
+    }
+  }
   private person(f: Person) {
+    if (this.outbreak && !this.zone.inside && !SURVIVORS[f.id]) return;
     const shadow = this.keep(this.add.image(f.x, f.y, 'shadow').setDepth(-5));
     this.folk.push({ img: this.put(f.look ?? f.id, f.x, f.y).setFrame(f.dir * 3).setFlipX(!!f.flip), shadow, f });
     if (!f.mute && !this.spots.some(s => s.id === f.id)) this.spots.push({ id: f.id, x: f.x, y: f.y, r: 24, lift: 26, when: f.when });
@@ -179,7 +214,7 @@ export class World extends Phaser.Scene {
     const dye = this.holidays.find(h => h.water)?.water;
     if (dye) this.tintWater = this.keep(this.add.image(F.x, F.y + 3, this.art('dye', () => { const [c, g] = canvas(118, 92); ell(g, dye, 59, 46, 59, 46); return c; })).setDepth(-8).setAlpha(.6));
     for (let i = 0; i < 18; i++) this.drops.push(this.keep(this.add.image(0, 0, 'drop')));
-    const parade = this.holidays[0]?.parade, add = (kind: Unit['kind'], look: string, s: number, lane = 0) => this.units.push({ kind, look, s, lane, img: this.put(kind === 'float' ? 'float0' : kind === 'dale' ? 'dale0' : look, 0, 0) });
+    const parade = !this.outbreak && this.holidays[0]?.parade, add = (kind: Unit['kind'], look: string, s: number, lane = 0) => this.units.push({ kind, look, s, lane, img: this.put(kind === 'float' ? 'float0' : kind === 'dale' ? 'dale0' : look, 0, 0) });
     let s = 520;
     if (parade) { add('float', 'float', s); for (let i = 0; i < 8; i++) add('band', 'band', s -= i ? i % 2 ? 0 : 20 : 44, i % 2 ? 7 : -7); add('float', 'float', s -= 48); for (let i = 0; i < 4; i++) add('band', 'crowd' + i, s -= i ? i % 2 ? 0 : 20 : 44, i % 2 ? 7 : -7); s -= 56; }
     add('dale', 'dale', s);
@@ -201,12 +236,12 @@ export class World extends Phaser.Scene {
     const at = { square: [[216, 189], [276, 189], [330, 189], [438, 189], [492, 189], [552, 189], [216, 462], [276, 462], [330, 462], [438, 462], [492, 462], [552, 462], [185, 250], [185, 390], [584, 250], [584, 390]],
       events: [[220, 232], [304, 232], [498, 232], [590, 232], [320, 396], [450, 396]], boyd: [[200, 250], [570, 250], [340, 340], [430, 340]], college: [[300, 236], [540, 236], [700, 236], [620, 400], [460, 400], [880, 400]], hills: [[340, 222], [520, 222], [560, 516], [720, 516]], campus: [[590, 404], [740, 404], [790, 404], [840, 404], [910, 404]], lake: [[680, 176], [760, 176], [630, 300], [800, 260]], kia: [[300, 262], [360, 262], [540, 262], [600, 262]], lots: [[110, 236], [250, 236], [400, 236], [560, 236]] }[z.id] ?? [];
     at.forEach(([x, y], i) => { const h = hs[i % hs.length]; this.put(h.display, x, y); if (h.lights) this.glows.push({ x, y: y - 14, r: 34, color: (['gold', 'pink', 'cool'] as const)[i % 3] }); });
-    if (z.id === 'lots' && hs.some(h => h.kids)) {
+    if (z.id === 'lots' && !this.outbreak && hs.some(h => h.kids)) {
       [[236, 100], [290, 100], [344, 100], [236, 390], [290, 390], [344, 390]].forEach(([x, y], i) => { this.put('trunk', x, y); this.glows.push({ x, y: y - 14, r: 40, color: i % 2 ? 'pink' : 'gold' }); this.person({ id: 'trick-' + (i + 1), look: 'kid' + i % 4, x: x + 8, y: y + 24, dir: 0, when: 'night' }); });
     }
     if (z.id !== 'square') return;
     hs.slice(0, 3).forEach((h, i) => this.person({ id: 'h-' + h.id, look: h.id === 'christmas' ? 'santa' : h.id === 'easter' ? 'bunny' : h.id === 'halloween' ? 'kid3' : undefined, x: [484, 560, 330][i], y: [330, 318, 240][i], dir: 0 }));
-    if (hs.some(h => h.kids)) {
+    if (!this.outbreak && hs.some(h => h.kids)) {
       this.person({ id: 'trick', look: 'kid2', x: 470, y: 100, dir: 0, when: 'night' });
       for (let i = 0; i < 7; i++) this.kids.push({ img: this.put('kid' + i % 4, 0, 0).setScale(.8), x0: [150, 260, 560, 660, 230, 430, 520][i], y: [102, 106, 102, 106, 552, 556, 552][i], t: i * 1.7 });
     }
@@ -214,7 +249,8 @@ export class World extends Phaser.Scene {
   private refresh() {
     const f = this.flags; document.body.classList.toggle('has-map', !!this.pack.gear.map);
     const last = stepOf(FINALE, this.quests);
-    this.ui.hud(f.vault && last ? last.hint : objective(f), { ticket: !!f.ticket, cap: !!f.cap, bulletin: !!f.bulletin });
+    const bug = this.outbreak && stepOf(OUTBREAK, this.quests);
+    this.ui.hud(bug ? this.revealed ? bug.hint : 'You’re healthy as a horse! Step outside and get some fresh air' : f.vault && last ? last.hint : objective(f), { ticket: !!f.ticket, cap: !!f.cap, bulletin: !!f.bulletin });
     this.ui.fillJournal([...questJournal(this.quests, f), ...journal(f, this.bugs), ...secretJournal(this.seen)]);
     if (this.zone?.id !== 'square') return;
     for (const [k, at] of Object.entries(CLUE_SPOTS)) {
@@ -232,6 +268,7 @@ export class World extends Phaser.Scene {
     cam.fadeOut(ms);
     this.time.delayedCall(ms + 20, () => {
       this.travel({ zone: to, ...at }); cam.fadeIn(ms); this.switching = false; this.save();
+      if (this.outbreak && !this.revealed && !this.zone.inside) return this.reveal();
       if (this.zone.name) this.ui.toast(this.zone.name);
       then?.();
     });
@@ -261,34 +298,75 @@ export class World extends Phaser.Scene {
   // ---------- Quests ----------
   /** The quest waiting for you at this person or thing, if there is one. */
   private questAt(key: string): Quest | undefined {
-    return QUESTS.find(q => { const t = stepOf(q, this.quests); return t?.at === key && (!!this.quests[q.id] || (q.when?.(this.flags) ?? true)) && (!t.night || this.night); });
+    if (this.outbreak && !this.revealed) return;
+    return QUESTS.find(q => { if (this.outbreak && q !== OUTBREAK) return false; const t = stepOf(q, this.quests); return t?.at === key && (!!this.quests[q.id] || (q.when?.(this.flags) ?? true)) && (!t.night || this.night); });
   }
+  /** Started, unfinished, and not waiting for the zombies to clear out. */
+  private live(q: Quest) { return active(q, this.quests, this.flags) && (!this.outbreak || q === OUTBREAK && this.revealed); }
   private keyFor(id: string) { return !this.zone.id.startsWith('in:') ? id : id === 'keeper' ? this.zone.id : `${id}@${this.zone.id.slice(3)}`; }
   /** Gold marks over whoever comes next, for quests you've already started. */
   private markQuests() {
     this.marks.forEach(m => m.img.destroy()); this.marks = []; this.spots = this.spots.filter(q => !q.id.startsWith('q:'));
     const z = this.zone, add = (key: string, x: number, y: number) => this.marks.push({ key, x, y, img: this.keep(this.add.image(x, y, 'mark').setOrigin(.5, 1).setDepth(9700)) });
     for (const q of QUESTS) {
-      if (!active(q, this.quests, this.flags)) continue;
+      if (!this.live(q)) continue;
       const t = stepOf(q, this.quests)!, b = t.at.startsWith('in:') ? t.at.slice(3) : t.at.split('@')[1];
       if (t.pickup) { if (t.pickup.zone !== z.id) continue; const { x, y, sprite } = t.pickup, img = this.put(sprite, x, y); if (sprite === 'goose') img.setFrame(0); this.spots.push({ id: t.at, x, y, r: 22, lift: 24 }); add(t.at, x, y - 26); this.questImg?.destroy(); this.questImg = img; continue; }
       const door = z.buildings.find(q => q.id === b); if (door) { const d = doorOf(door); add(t.at, d.x, d.y - 34); continue; }
       const spot = this.spots.find(s => this.keyFor(s.id) === t.at); if (spot) add(t.at, spot.x, spot.y - spot.lift - 6);
     }
-    if (!QUESTS.some(q => active(q, this.quests, this.flags) && stepOf(q, this.quests)!.pickup?.zone === z.id)) { this.questImg?.destroy(); this.questImg = undefined; }
+    if (!QUESTS.some(q => this.live(q) && stepOf(q, this.quests)!.pickup?.zone === z.id)) { this.questImg?.destroy(); this.questImg = undefined; }
     if (z.id === 'square') { this.cockade?.destroy(); if (this.flags.home) this.cockade = this.keep(this.add.image(F.x + 11, F.y - 67, 'cockade').setDepth(F.y + 10.1)); }
   }
   private questImg?: Img; private cockade?: Img;
   private advance(q: Quest) {
     const k = this.pack, t = stepOf(q, this.quests); if (!t) return;
-    if (t.need) k.items[t.need]--;
+    if (t.need) k.items[t.need]--; if (t.gives) k.gear[t.gives] = true;
     const first = !this.quests[q.id], at = this.quests[q.id] = (this.quests[q.id] ?? 0) + 1;
     if (at >= q.steps.length) {
       k.cash += q.cash ?? 0; for (const [i, c] of Object.entries(q.items ?? {})) k.items[i as Item] += c!; if (q.gear) k.gear[q.gear] = true; if (q.heal) this.dignity = this.hearts;
       const loot = [q.cash && `$${q.cash}`, ...Object.entries(q.items ?? {}).map(([i, c]) => `${ITEM_INFO[i as Item].name} ×${c}`), q.gear && GEAR_INFO[q.gear].name].filter(Boolean).join(', ');
       this.note = q === FINALE ? '' : `Side quest done: ${q.name}! ${loot ? `You got ${loot}.` : ''}`; sfx.jingle();
     } else { this.note = q === FINALE ? '' : first ? `New side quest: ${q.name}` : `${q.name}: updated`; sfx.select(); }
+    if (q === OUTBREAK && at === BREAK) this.infect();
     this.markQuests(); this.hud(true); this.refresh(); this.save();
+  }
+  // ---------- The outbreak ----------
+  private infect() { this.note = ''; this.quests.outbreak = BREAK; this.quests.bonks = 0; this.seen = this.seen.filter(k => k !== 'out:reveal'); sfx.tink(); this.hazards.clear(); this.refresh(); this.save(); }
+  private reveal() {
+    this.ui.say(REVEAL, () => {
+      this.seen.push('out:reveal'); sfx.groan(); const c = CARD(matchMedia('(pointer: coarse)').matches); this.ui.card(c.title, c.text);
+      document.body.classList.add('outbreak'); this.markQuests(); this.refresh(); this.save();
+    });
+  }
+  punch() {
+    const { ui } = this; if (ui.busy || this.switching || this.boat || this.time.now < this.swungAt) return;
+    const bar = !!this.pack.gear.crowbar, p = this.p, [ax, ay] = [[0, 1], [0, -1], [p.flip ? -1 : 1, 0]][p.dir], far = bar ? 17 : 12;
+    this.swungAt = this.time.now + (bar ? 420 : 300); sfx.whoosh();
+    this.fist.setTexture(bar ? 'swingbar' : 'fist').setPosition(Math.round(p.x + ax * far), Math.round(p.y - 9 + ay * far)).setDepth(p.y + (p.dir === 1 ? -.2 : 30)).setAngle(bar ? [90, -90, ax < 0 ? 180 : 0][p.dir] : 0).setVisible(true);
+    this.tweens.add({ targets: this.fist, x: this.fist.x + ax * 7, y: this.fist.y + ay * 7, duration: 110, onComplete: () => this.fist.setVisible(false) });
+    const hits = this.horde.swing(ax, ay, bar ? 38 : 27, bar ? 2 : 1);
+    if (hits) { sfx.bonk(); if (!still.matches) this.cameras.main.shake(70, .003); } else if (!this.outbreak && !this.hazards.shoo()) ui.toast(AIR[Math.random() * AIR.length | 0]);
+    this.hud();
+  }
+  private startStand() { this.stand = STAND; this.note = 'Hold the fountain!'; for (let i = 0; i < 4; i++) this.horde.spawn(); }
+  private stopStand() { this.stand = 0; this.ui.count(0); if (this.outbreak) this.ui.toast('You left the fountain. Go back and pour again.'); }
+  private cure() {
+    this.stand = 0; this.ui.count(0); this.horde.clear(); this.advance(OUTBREAK); this.note = ''; this.quests.bestBonks = Math.max(this.quests.bestBonks ?? 0, this.quests.bonks ?? 0);
+    this.seen = this.seen.filter(k => k !== 'out:reveal'); const at = { zone: this.zone.id, x: this.p.x, y: this.p.y };
+    this.travel(at); this.save(); sfx.jingle();
+    this.ui.say(THANKS, () => this.ui.card(CURED.title, [...CURED.text, `Zombies bonked: ${this.quests.bonks ?? 0}. You also got $${OUTBREAK.cash}, in an envelope that says “For Nothing.”`], true));
+  }
+  /** For anyone who’d rather just look at the fountain. */
+  private callOff() { this.quests.outbreak = BREAK - 1; this.stand = 0; this.ui.count(0); this.seen = this.seen.filter(k => k !== 'out:reveal'); this.ui.close(); this.travel({ zone: this.zone.id, x: this.p.x, y: this.p.y }); this.ui.toast('It was all a dream. The cooler is still in your hands.'); this.save(); }
+  /** What goes on the picture you can share. */
+  private brag(won: boolean): Brag {
+    const f = this.flags, q = questsDone(this.quests), x = secretCount(this.seen), bonks = this.quests.bonks ?? 0, sick = this.outbreak, hit = sick || won;
+    const done = !!(f.home || f.around), score = q + x + (done ? 4 : 0) + (f.vault ? 2 : 0), rank = hit ? bonks >= 50 ? 'Bonk Champion' : bonks >= 20 ? 'Certified Bonker' : 'Survivor' : score >= 24 ? 'Town Legend' : score >= 14 ? 'Certified Local' : done ? 'Solved It' : score >= 5 ? 'Waves at Cars' : 'New in Town';
+    const img = (k: string, frame?: number) => { const t = this.textures.get(k), src = t.getSourceImage() as HTMLCanvasElement; if (frame === undefined) return src; const [c, g] = canvas(16, 24); g.drawImage(src, frame * 16, 0, 16, 24, 0, 0, 16, 24); return c; };
+    return { rank, zombies: hit, headline: hit ? sick ? 'I may have started a zombie outbreak.' : 'I ended the zombie outbreak. Nobody can prove who started it.' : f.home ? 'I gave Lafayette his thing back.' : f.around ? 'I kept it going around.' : 'Somebody robbed Lafayette. I’m looking into it.',
+      lines: hit ? [`Zombies bonked: ${bonks}`, sick ? 'Cure: in a blender' : 'Cure: casserole, coffee and the sixth sauce', 'Fault: undetermined'] : [`Side quests: ${q} of ${SIDE.length}`, `Secrets: ${x} of ${SECRETS.length}`, `Dignity: ${this.dignity} of ${this.hearts}`],
+      art: hit ? [img('zombie0', 0), img('hero', 0), img('zombie4', 0)] : [img('hero', 0), img('statue'), img('earl', 0)] };
   }
   private work(): Page[] {
     const day = { night: this.night, sky: this.sky, temp: temperature(today(), this.clock, this.sky), sunday: today().getDay() === 0, party: this.holidays.length > 0 };
@@ -322,7 +400,7 @@ export class World extends Phaser.Scene {
     if (ui.talking) return ui.advance();
     if (ui.modal) { if (ui.modal.id !== 'title') ui.close(); return; }
     if (ui.busy || this.switching) return;
-    if (this.hazards.shoo()) return;
+    if (!this.outbreak && this.hazards.shoo()) return;
     if (!this.near) return;
     const { id } = this.near, inside = this.zone.inside ? this.zone.id.slice(3) : '';
     const ramp = this.zone.ramps.find(r => r.id === id);
@@ -330,7 +408,8 @@ export class World extends Phaser.Scene {
     if (this.zone.buildings.some(b => b.id === id)) return this.enter(id);
     const hidden = id.startsWith('x:') && ALL.find(q => 'x:' + q.id === id); if (hidden) return this.secret(hidden);
     const key = this.keyFor(id), quest = this.questAt(key), step = quest && stepOf(quest, this.quests)!, short = !!step?.need && !this.pack.items[step.need];
-    ui.onNext = () => { if (quest && !short) this.advance(quest); };
+    ui.onNext = () => { if (!quest || short) return; if (quest === OUTBREAK && this.quests.outbreak === POUR) { if (!this.stand) this.startStand(); } else this.advance(quest); };
+    const sick = this.outbreak && this.revealed;
     let pages: Page[];
     if (step) pages = short ? step.lack! : step.say(this.night);
     else if (id in ITEMS) pages = ITEMS[id as keyof typeof ITEMS](this.flags);
@@ -339,10 +418,12 @@ export class World extends Phaser.Scene {
     else if (id.startsWith('h-')) pages = holidayTalk(HOLIDAYS.find(h => h.id === id.slice(2))!);
     else if (id.startsWith('trick')) pages = this.treat(id);
     else if (id in DEN_TALK) pages = DEN_TALK[id](this.seen);
-    else pages = TALK[id](this.flags, this.night);
+    else pages = sick && SURVIVORS[id] || TALK[id](this.flags, this.night);
+    if (sick && !step && id === 'keeper') pages = [{ text: BARRED[Math.random() * BARRED.length | 0] }, ...pages];
+    if (key === 'in:clinic' && !this.outbreak && !step && (this.quests.outbreak ?? 0) >= OUTBREAK.steps.length) pages = [...pages, ...AGAIN(this.quests.bestBonks ?? 0, () => this.infect())];
     if (id === 'earl' && !step && !this.pack.gear.map) pages = [...pages, ...EARL_MAP];
     if (!step) {
-      if (id === 'renee') pages = [...pages, ...this.work()];
+      if (id === 'renee' && !sick) pages = [...pages, ...this.work()];
       const chatty = id === 'keeper' || id in TALK && this.folk.some(q => q.f.id === id), met = 't:' + key;
       if (chatty && this.seen.includes(met) && Math.random() < .7) pages = [...pages, gossip(this.quests, this.flags, !!this.pack.gear.map)]; else if (chatty && !this.seen.includes(met)) this.seen.push(met);
       pages = [...pages, ...this.shop(id === 'keeper' ? inside : id)];
@@ -357,7 +438,7 @@ export class World extends Phaser.Scene {
       if (npc?.img.active) npc.img.setFrame(npc.f.dir * 3).setFlipX(!!npc.f.flip);
       this.markQuests(); if (this.note) { ui.toast(this.note); this.note = ''; }
       for (const [k, card] of Object.entries(CARDS)) if (this.flags[k as Flag] && !before[k as Flag]) ui.card(card.title, card.text);
-      for (const k of ['home', 'around'] as const) if (this.flags[k] && !before[k]) { const e = ENDINGS[k]!; ui.card(e.title, [...e.text, `Side quests: ${questsDone(this.quests)} of ${SIDE.length}. Secrets: ${secretCount(this.seen)} of ${SECRETS.length}. The town’s still open.`]); }
+      for (const k of ['home', 'around'] as const) if (this.flags[k] && !before[k]) { const e = ENDINGS[k]!; ui.card(e.title, [...e.text, `Side quests: ${questsDone(this.quests)} of ${SIDE.length}. Secrets: ${secretCount(this.seen)} of ${SECRETS.length}. The town’s still open.`], true); }
     });
   }
   // ---------- Shopping, eating and candy ----------
@@ -420,7 +501,8 @@ export class World extends Phaser.Scene {
     };
     const gear = (Object.keys(k.gear) as Gear[]).map(g => row(GEAR_INFO[g].name + (g === 'flashlight' ? `, ${Math.ceil(k.charge)}% charged` : ''), GEAR_INFO[g].note, g === 'map' ? ['Open', () => { this.ui.close(); this.openMap(); }] : undefined));
     const items = (Object.keys(k.items) as Item[]).filter(i => k.items[i]).map(i => row(`${ITEM_INFO[i].name} ×${k.items[i]}`, ITEM_INFO[i].note, ITEM_INFO[i].use ? [ITEM_INFO[i].use!, () => this.use(i)] : undefined));
-    $('pack').replaceChildren(row(`$${k.cash}`, k.belly > 60 ? 'Well fed.' : k.belly > 25 ? 'Could eat.' : 'Hungry. Find a restaurant or eat a boxed lunch.'), ...gear, ...items);
+    const bug = this.outbreak && this.revealed ? [row('The outbreak', `${this.quests.bonks ?? 0} bonked so far.`, ['Make it stop', () => this.callOff()])] : [];
+    $('pack').replaceChildren(...bug, row(`$${k.cash}`, k.belly > 60 ? 'Well fed.' : k.belly > 25 ? 'Could eat.' : 'Hungry. Find a restaurant or eat a boxed lunch.'), ...gear, ...items);
   }
   private tell(k: keyof typeof NEEDS, time: number, every = 45) { if ((this.told[k] ?? -1e9) + every * 1000 > time) return false; this.told[k] = time; this.ui.toast(NEEDS[k]); return true; }
   /** Hunger, cold, rain, batteries, and whatever is lying on the ground. */
@@ -462,10 +544,10 @@ export class World extends Phaser.Scene {
   private whereabouts() { let zone = this.zone, at = { x: this.p.x, y: this.p.y }; while (zone.inside) { at = zone.exits[0].at; zone = getZone(zone.exits[0].to)!; } return { zone: zone.id, at }; }
   private openMap() { this.showCounty(); this.ui.open('map'); }
   /** Where your started quests want you next. */
-  private leads() { return QUESTS.filter(q => active(q, this.quests, this.flags)).map(q => { const t = stepOf(q, this.quests)!; return t.pickup ?? whereIs(t.at); }).filter(w => !!w); }
+  private leads() { return QUESTS.filter(q => this.live(q)).map(q => { const t = stepOf(q, this.quests)!; return t.pickup ?? whereIs(t.at); }).filter(w => !!w); }
   private showCounty() {
     const here = this.whereabouts().zone, at = (id: string) => COUNTY.find(c => c.id === id)!, ns = 'http://www.w3.org/2000/svg';
-    $('map-title').textContent = 'Troup County, more or less'; $('county').hidden = false; $('area').hidden = $('ride').hidden = $('unzoom').hidden = true;
+    $('map-title').textContent = this.outbreak && this.revealed ? 'Troup County, what’s left of it' : 'Troup County, more or less'; $('county').hidden = false; $('area').hidden = $('ride').hidden = $('unzoom').hidden = true;
     $('roads').replaceChildren(...ROADS.map(([a, b]) => { const l = document.createElementNS(ns, 'line'), p = at(a), q = at(b); for (const [k, v] of Object.entries({ x1: p.x, y1: p.y, x2: q.x, y2: q.y })) l.setAttribute(k, String(v)); return l; }));
     $('places').replaceChildren(...COUNTY.map(c => {
       const b = document.createElement('button'); b.style.left = c.x + '%'; b.style.top = c.y + '%'; b.dataset.zone = c.id;
@@ -498,7 +580,7 @@ export class World extends Phaser.Scene {
     const a = Math.atan2(this.p.y - fy, this.p.x - fx);
     for (let i = 0; i < 12; i++) { const x = this.p.x + Math.cos(a), y = this.p.y + Math.sin(a); if (!this.free(x, y)) break; this.p.x = x; this.p.y = y; }
     if (!still.matches) this.cameras.main.shake(120, .006);
-    if (this.dignity <= 0) { this.hazards.clear(); this.ui.say(FAINT, () => { this.dignity = this.hearts; this.safe = 3; this.go(this.zone.id, this.zone.start); }); }
+    if (this.dignity <= 0) { this.hazards.clear(); this.horde.clear(); this.stand = 0; this.ui.count(0); this.ui.say(this.outbreak ? LOST : FAINT, () => { this.dignity = this.hearts; this.safe = 3; this.go(this.zone.id, this.zone.start); }); }
   }
 
   // ---------- Collisions ----------
@@ -545,7 +627,12 @@ export class World extends Phaser.Scene {
       this.tick(dt);
       for (const e of z.exits) if (!this.boat && p.x > e.box[0] && p.x < e.box[0] + e.box[2] && p.y > e.box[1] && p.y < e.box[1] + e.box[3]) return this.go(e.to, e.at, () => { if (z.inside) p.dir = 0; });
       if (my < 0) for (const b of z.buildings) { const d = doorOf(b); if (Math.abs(p.x - d.x) < 8 && p.y > d.y && p.y < d.y + 7) return this.enter(b.id); }
-      this.hazards.update(dt, this.sky === 'storm'); this.needs(dt, time);
+      if (!this.outbreak) this.hazards.update(dt, this.sky === 'storm');
+      else if (!z.inside && this.hazards.on) {
+        this.horde.update(dt, this.stand > 0); const car = this.units.find(u => u.kind === 'dale'); if (car) this.horde.ram(car.img.x, car.img.y);
+        if (this.stand > 0 && this.dignity > 0) { this.stand -= dt; this.ui.count(this.stand); if (this.stand <= 0) this.cure(); }
+      }
+      this.needs(dt, time);
     }
     this.street(dt, time, paused); this.water(time); this.flock(dt, time); this.nightlife(dt, time, paused); this.sparkle(dt, time);
 
@@ -636,7 +723,7 @@ export class World extends Phaser.Scene {
     if (s === 'storm' && out && !still.matches && (this.nextFlash -= dt) < 0) { this.nextFlash = 7 + Math.random() * 9; this.flash = .5; sfx.pop(); }
   }
   private drawLight(_dt: number, time: number) {
-    const cam = this.cameras.main, w = cam.width, h = cam.height, z = this.zone, d = z.inside ? z.dark ? .8 : 0 : this.dark;
+    const cam = this.cameras.main, w = cam.width, h = cam.height, z = this.zone, sick = this.outbreak && !z.inside, d = z.inside ? z.dark ? .8 : 0 : sick ? Math.max(.38, this.dark) : this.dark;
     if (!this.lightCanvas || this.lightCanvas.width !== w || this.lightCanvas.height !== h) {
       this.lightImg?.destroy(); this.haze?.destroy(); if (this.textures.exists('light')) this.textures.remove('light');
       this.lightTex = this.textures.createCanvas('light', w, h)!; this.lightCanvas = this.lightTex.getSourceImage() as HTMLCanvasElement; this.lightCtx = this.lightTex.getContext() as Ctx;
@@ -646,6 +733,7 @@ export class World extends Phaser.Scene {
     const g = this.lightCtx, day = z.inside ? [255, 255, 255] : mix([255, 255, 255], { clear: [255, 255, 255], cloudy: [218, 222, 232], rain: [178, 188, 208], storm: [142, 150, 178], fog: [222, 226, 230], snow: [226, 234, 248], pollen: [255, 246, 196], windy: [246, 244, 240] }[this.sky], this.skyAmt);
     const dusk = z.inside ? [120, 90, 130] : [255, 178, 138], night = [58, 64, 122];
     const amb = d < .45 ? mix(day, dusk.map((v, i) => v * day[i] / 255), d / .45) : mix(dusk.map((v, i) => v * day[i] / 255), night, (d - .45) / .55);
+    if (sick) mix([176, 206, 150], [52, 84, 78], this.dark).forEach((v, i) => { amb[i] = v; });
     this.lightImg.setVisible(amb.some(v => v < 250)); if (!this.lightImg.visible && !this.flash) { this.haze.setVisible(false); return; }
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.imageSmoothingEnabled = false;
     g.fillStyle = `rgb(${amb.map(v => Math.round(Math.min(255, v + this.flash * 200))).join(',')})`; g.fillRect(0, 0, w, h);
@@ -663,8 +751,8 @@ export class World extends Phaser.Scene {
       if (this.night && this.zone.id === 'square') spot(300, 360, 30, 'cool');
     }
     g.globalAlpha = 1; this.lightTex.refresh();
-    const fog = this.sky === 'fog' && !z.inside ? .34 * this.skyAmt : this.sky === 'pollen' && !z.inside ? .1 * this.skyAmt : 0;
-    this.haze.setVisible(fog > 0).setAlpha(fog).setTint(this.sky === 'pollen' ? 0xf2e24a : 0xe6edf2);
+    const fog = this.sky === 'fog' && !z.inside ? .34 * this.skyAmt : this.sky === 'pollen' && !z.inside ? .1 * this.skyAmt : 0, mist = sick ? Math.max(fog, .1) : fog;
+    this.haze.setVisible(mist > 0).setAlpha(mist).setTint(sick ? 0x9fd05a : this.sky === 'pollen' ? 0xf2e24a : 0xe6edf2);
   }
 
   // ---------- Street life ----------

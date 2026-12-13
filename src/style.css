@@ -125,3 +125,18 @@ body:not(.has-map) [data-do=map] { display: none; }
   #title { padding-top: 12px; } #title h1 { font-size: 38px; } #title p { margin: 8px auto 12px; font-size: 21px; } #title small.touch { display: none !important; }
   #title small.fine { font-size: 16px; left: 6px; right: 6px; bottom: 6px; padding: 2px 6px 4px; }
 }
+
+/* Sharing */
+#share-img { display: block; width: min(100%, 52vh); margin: 0 auto; border: 4px solid var(--ink); -webkit-user-select: auto; user-select: auto; -webkit-touch-callout: default; }
+a.go { display: inline-flex; align-items: center; text-decoration: none; } a.go:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+/* The outbreak: the paper map goes sour, and a second button appears */
+.outbreak #plan canvas, .outbreak #chart { filter: sepia(.55) hue-rotate(42deg) saturate(1.25) brightness(.82); }
+.outbreak #quest { border-color: #b7d94c; }
+#count { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); font: 600 72px/1 'Pixelify Sans', VT323, monospace; color: #d6ff9a; text-shadow: 0 5px 0 var(--ink), 0 0 12px var(--ink); pointer-events: none; }
+#punch { display: none; }
+@media (pointer: coarse) {
+  #acts { display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: auto; }
+  .outbreak #punch { display: block; background: #c8322a; color: #fff; } #punch { border: 5px solid var(--ink); border-radius: 50%; touch-action: none; font-size: 25px; padding: 0 0 3px; }
+  .outbreak #acts :is(#act, #punch) { width: 74px; height: 74px; font-size: 25px; }
+}
+@media (pointer: coarse) and (orientation: landscape) { #punch { opacity: .88; pointer-events: auto; } }

@@ -50,6 +50,8 @@ try {
       if (await get('s.bubble.texture.key') !== 'bubbleq') fail(`${id} step ${t.n + 1}: plain bubble`);
       if (t.need) { await get(`(s.pack.items.${t.need} = 0, 0)`); await page.keyboard.press('Space'); await talk(); if ((await stepAt(id)).n !== t.n) fail(id + ' did not need its ' + t.need); await get(`(s.pack.items.${t.need} = 1, 0)`); }
       await page.keyboard.press('Space'); await page.waitForTimeout(40); if (t.n < 2) { await page.waitForTimeout(500); await snap(`q-${id}-${t.n + 1}`); } await talk(pick);
+      if (id === 'outbreak' && t.n === 3) { await get("(s.travel({ zone: 'college', x: 496, y: 548 }), s.reveal(), 0)"); await talk(); if (!/new/.test(await page.textContent('#card-title'))) fail('no outbreak card'); await page.keyboard.press('Escape'); await page.waitForTimeout(250); }
+      if (id === 'outbreak' && t.n === 10) { if (!await get('s.stand > 30')) fail('the last stand did not start'); await get('(s.hazards.on = true, s.stand = .2, 0)'); await page.waitForTimeout(700); await get('(s.hazards.on = false, 0)'); await talk(); if (!/over/.test(await page.textContent('#card-title')) || await get('s.outbreak')) fail('the cure'); await page.keyboard.press('Escape'); await page.waitForTimeout(250); }
       const now = await get(`s.quests['${id}']`); if (now !== t.n + 1) fail(`${id} step ${t.n + 1} did not finish`);
       if (t.need && await get(`s.pack.items.${t.need}`) !== 0) fail(t.need + ' was not used');
     }
@@ -64,7 +66,7 @@ try {
   for (const id of lint.side.filter(q => q !== 'mic')) await play(id);
   await stand(await stepAt('mic')); await page.keyboard.press('Space'); await talk(c => c[0].startsWith('Give') ? 0 : c.findIndex(q => /Which ones|says goodbye|hello/.test(q))); if (await get('s.quests.mic')) fail('bombing should not finish open mic'); await talk();
   await play('mic', c => Math.max(0, c.findIndex(q => /Kmart|driveway|FUNERAL/.test(q))));
-  if (await get('s.pack.cash') !== cash + 115 || !await get('s.pack.gear.hat')) fail('quest rewards: $' + (await get('s.pack.cash') - cash));
+  if (await get('s.pack.cash') !== cash + 165 || !await get('s.pack.gear.hat')) fail('quest rewards: $' + (await get('s.pack.cash') - cash));
 
   await get("(s.flags.vault = true, s.refresh(), s.travel({ zone: 'square', x: 384, y: 452 }), 0)"); if (!/cushion/.test(await page.textContent('#goal'))) fail('the last chapter did not become the goal');
   await play('finale'); if (!await page.isVisible('#end') || !await get('s.flags.home && s.flags.told')) fail('the first ending'); await page.waitForTimeout(300); await snap('end-home');
@@ -76,7 +78,7 @@ try {
   await page.keyboard.press('Space'); await talk(c => { const i = c.findIndex(q => /Work a shift|The square|15 plates|\$7/.test(q)); return Math.max(0, i); });
   if (await get('s.pack.cash') <= c0 || await get('s.clock') < t0 + 179) fail('the food truck shift'); console.log('ok truck, earned', await get('s.pack.cash') - c0);
 
-  await page.keyboard.press('j'); await page.waitForTimeout(200); await snap('q-journal'); if (!/Side quests: 7 of 7/.test(await page.textContent('#entries'))) fail('journal'); await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+  await page.keyboard.press('j'); await page.waitForTimeout(200); await snap('q-journal'); if (!/Side quests: 8 of 8/.test(await page.textContent('#entries'))) fail('journal'); await page.keyboard.press('Escape'); await page.waitForTimeout(200);
   const before = await get('JSON.stringify(s.quests)'); await page.reload(); await page.waitForSelector('#continue:visible'); await page.click('#continue'); await page.waitForTimeout(400); if (await get('JSON.stringify(s.quests)') !== before) fail('quests were not saved');
   if (errors.length) fail('page errors:\n' + errors.join('\n'));
   console.log('PASS');

@@ -1,6 +1,6 @@
 // The backpack: what you carry, what you need, what's lying around and who sells it.
 export type Item = 'snack' | 'battery' | 'candy' | 'bandage' | 'beer';
-export type Gear = 'flashlight' | 'coat' | 'raincoat' | 'skates' | 'waders' | 'lantern' | 'whistle' | 'crest' | 'map' | 'hat';
+export type Gear = 'flashlight' | 'coat' | 'raincoat' | 'skates' | 'waders' | 'lantern' | 'whistle' | 'crest' | 'map' | 'hat' | 'crowbar';
 export interface Pack { cash: number; belly: number; charge: number; items: Record<Item, number>; gear: Partial<Record<Gear, true>> }
 export const newPack = (): Pack => ({ cash: 12, belly: 80, charge: 0, items: { snack: 0, battery: 0, candy: 0, bandage: 0, beer: 0 }, gear: {} });
 /** Accepts whatever an older save holds and fills in the rest. */
@@ -27,6 +27,7 @@ export const GEAR_INFO: Record<Gear, { name: string; note: string }> = {
   waders: { name: 'Parks Dept. waders', note: 'Full speed through water.' },
   lantern: { name: 'Mill lantern', note: 'Lights your way forever. No batteries.' },
   whistle: { name: 'Goose whistle', note: 'Geese leave you alone.' },
+  crowbar: { name: 'Crowbar', note: 'From aisle four. Hits harder and reaches farther than your hands.' },
   hat: { name: 'Captain’s hat', note: 'You paddle half again as fast. You also say “ahoy” now.' },
   map: { name: 'Folded map', note: 'Shows where everything is.' },
   crest: { name: 'Honorary Cousin pin', note: 'A fourth heart of dignity.' },
@@ -36,6 +37,7 @@ export interface Offer { label: string; price: number; line: string; item?: Item
 const togo = (price: number, line: string): Offer => ({ label: 'One to go', price, item: 'snack', line });
 /** Who sells what, by building id ('renee' is the food truck). */
 export const STOCK: Record<string, Offer[]> = {
+  clinic: [{ label: 'Band-Aids', price: 2, item: 'bandage', n: 2, line: 'Two Band-Aids. Nurse Odom gives you a sticker, too. It says “I WAS BRAVE-ISH.”' }],
   hardware: [
     { label: 'Flashlight', price: 6, gear: 'flashlight', line: 'Walt demonstrates the on button for six minutes.' },
     { label: 'Batteries', price: 2, item: 'battery', line: 'Batteries. “They’re the good kind,” says Walt, of the only kind.' },

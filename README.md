@@ -16,13 +16,17 @@ Built with Phaser, TypeScript and Vite. There are no image or sound files: the a
 
     npm install
     npm run dev      # play at the address it prints (phones on the same Wi-Fi work too)
-    npm test         # plays every quest and both endings, then the whole story in Chrome and checks every area, holiday and phone layout
+    npm run test:quick   # under two minutes: every spot is reachable, every quest and both endings finish
+    npm test         # the quick check, then the whole game in several Chrome windows at once (about 5 minutes)
     npm run build    # one self-contained file: dist/index.html
 
 | File | What's in it |
 |---|---|
 | `src/story.ts` | Every line of dialogue, the clues and the journal. Edit jokes here. |
 | `src/quests.ts` | The last chapter, both endings, side quests, gossip and the food truck shifts (spoilers!) |
+| `src/outbreak.ts` | The zombie outbreak: its story, jokes and shop signs (spoilers!) |
+| `src/zombies.ts` | How zombies spawn, chase and get bonked |
+| `src/share.ts` | The picture you can share, drawn on the player's own device |
 | `src/places.ts` | What's inside each building |
 | `src/world.ts` | The areas, how they connect, and the county map |
 | `src/secrets.ts` | Hidden things, when they open and what they give you (spoilers!) |
@@ -34,7 +38,7 @@ Built with Phaser, TypeScript and Vite. There are no image or sound files: the a
 | `src/scene.ts` | Movement, time of day, lighting, saving |
 | `src/ui.ts` | Dialogue box, journal, keyboard and touch controls |
 
-Keys: arrows or WASD to walk, Space to poke, J for the backpack, M for the map (once you find it), N for sound.
+Keys: arrows or WASD to walk, Space to poke, X or F to punch, J for the backpack, M for the map (once you find it), N for sound.
 
 To preview another day, open the backpack's Almanac, or add `#date-2026-07-04` to the address.
 

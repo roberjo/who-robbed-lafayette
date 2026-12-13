@@ -239,9 +239,9 @@ const paveBrick = (g: Ctx, x0: number, y0: number, w: number, h: number) => { co
 function college(): Zone {
   const W = 60 * T, H = 44 * T;
   const road = (c: number, r: number) => r >= 20 && r <= 23 || c >= 18 && c <= 21 && r > 23;
-  const paths: Box[] = [[392, 160, 32, 160], [96, 196, 720, 24], [112, 160, 24, 40], [632, 160, 24, 40], [776, 160, 24, 40], [880, 384, 24, 168], [744, 528, 160, 24]];
+  const paths: Box[] = [[392, 160, 32, 160], [96, 196, 720, 24], [112, 160, 24, 40], [632, 160, 24, 40], [776, 160, 24, 40], [880, 384, 24, 168], [744, 528, 160, 24], [604, 384, 20, 168], [484, 536, 140, 16]];
   const props = [
-    ...[[60, 280, 0], [210, 290, 1], [130, 300, 0], [370, 304, 1], [490, 300, 0], [560, 300, 1], [640, 300, 0], [760, 300, 1], [860, 290, 0], [920, 120, 1], [920, 260, 0], [30, 120, 1], [400, 440, 0], [470, 500, 1], [560, 430, 0], [620, 560, 1], [420, 600, 0], [540, 640, 1], [60, 450, 0], [250, 450, 1], [50, 640, 0], [240, 650, 1], [700, 640, 0], [930, 640, 1]].map(([x, y, k]) => P('tree' + k, x, y, [9, 6])),
+    ...[[60, 280, 0], [210, 290, 1], [130, 300, 0], [370, 304, 1], [490, 300, 0], [560, 300, 1], [640, 300, 0], [760, 300, 1], [860, 290, 0], [920, 120, 1], [920, 260, 0], [30, 120, 1], [374, 470, 0], [470, 590, 1], [656, 480, 0], [620, 560, 1], [420, 600, 0], [540, 640, 1], [60, 450, 0], [250, 450, 1], [50, 640, 0], [240, 650, 1], [700, 640, 0], [930, 640, 1]].map(([x, y, k]) => P('tree' + k, x, y, [9, 6])),
     ...[[380, 236], [438, 236], [180, 236], [590, 236], [740, 236], [280, 396], [520, 396], [740, 396], [100, 396], [840, 396]].map(([x, y]) => P('lamp', x, y, [6, 4])),
     P('signpost', 444, 312, [8, 4]), P('bench', 330, 246, [28, 8]), P('bench', 500, 246, [28, 8]), P('flowers', 360, 180, [30, 10]), P('flowers', 456, 180, [30, 10]),
   ];
@@ -254,6 +254,7 @@ function college(): Zone {
       { id: 'dodd', col: 36, row: 5, w: 8, h: 5, wall: '#c9c2b4', trim: '#8a94a0', text: 'LAMAR DODD ART CENTER' },
       { id: 'lewis', col: 45, row: 4, w: 9, h: 6, wall: '#a5523d', trim: '#e9e2d0', text: 'LEWIS LIBRARY' },
       { id: 'library', col: 43, row: 27, w: 11, h: 6, wall: '#b9a58a', trim: '#f4ecd8', text: 'LAGRANGE MEMORIAL LIBRARY' },
+      { id: 'clinic', col: 25, row: 27, w: 12, h: 6, wall: '#e4ecee', trim: '#3f8fa8', text: 'EUPHONY CLINIC', sub: 'WALK INS WELCOME' },
       { id: 'marvelas', col: 6, row: 27, w: 8, h: 5, wall: '#5f7f5a', trim: '#f4e6c8', text: 'MARVELAS', sub: 'PIZZA' },
     ],
     folk: [{ id: 'professor', look: 'professor', x: 462, y: 226, dir: 0 }, { id: 'frisbee', look: 'frisbee', x: 260, y: 300, dir: 2 }],
@@ -488,6 +489,8 @@ const ROOMS: Record<Kind, Room> = {
     props: w => [P('piano', 270, 170, [48, 14]), P('roundtable', 60, 130, [38, 16]), P('roundtable', 100, 130, [38, 16]), P('desk', 290, 82, [36, 12]), P('shelf', 60, 80, [40, 12]), P('shelf', 110, 80, [40, 12]), P('urn', 150, 66, [12, 6]), P('urn', 202, 66, [12, 6]), P('plant', w - 18, 66, [10, 6]), P('cafetable', 110, 190, [22, 10])] },
   greenhouse: { cols: 16, rows: 12, wall: '#bfe3da', floor: ['#b7a98a', '#ad9f80'], keeper: { x: 128, y: 92 }, things: [{ x: 60, y: 108 }, { x: 200, y: 150 }],
     props: () => [...[30, 56, 82, 170, 196, 222].flatMap(x => [P('plant', x, 76, [10, 6]), P(x % 4 ? 'topiary' : 'urn', x, 104, [10, 6])]), ...[40, 80, 180, 220].map(x => P('flowers', x, 146, [30, 10]))] },
+  clinic: { cols: 20, rows: 12, wall: '#d5e4e6', floor: ['#eef4f2', '#d6e6e4'], keeper: { x: 84, y: 76 }, things: [{ x: 60, y: 152 }, { x: 264, y: 86 }],
+    props: () => [P('counter', 84, 96, [64, 12]), P('labshelf', 264, 80, [44, 12]), P('bed', 200, 84, [38, 14]), P('bed', 264, 150, [38, 14]), P('cafetable', 60, 148, [22, 10]), P('plant', 22, 66, [10, 6]), P('plant', 150, 66, [10, 6])] },
   barber: { cols: 14, rows: 11, wall: '#d8c6ac', floor: ['#f4ead0', '#4a5568'], keeper: { x: 112, y: 88 }, things: [{ x: 50, y: 84 }, { x: 186, y: 130 }],
     props: w => [P('barberchair', 90, 104, [20, 8]), P('desk', 50, 80, [36, 12]), P('cafetable', 186, 126, [22, 10]), P('plant', w - 20, 66, [10, 6])] },
   hall: { cols: 22, rows: 15, wall: '#e6d6b8', floor: ['#c98a52', '#bf8049'], keeper: { x: 176, y: 100 }, things: [{ x: 70, y: 120 }, { x: 282, y: 84 }],
@@ -509,7 +512,7 @@ function room(id: string, back: Exit): Zone {
       const [c, g] = canvas(w, h), r = painter(g);
       for (let y = 0; y < R.rows + 1; y++) for (let x = 0; x < R.cols; x++) {
         const odd = (x + y) % 2;
-        r(R.floor[p.kind === 'barber' || p.kind === 'cafe' || p.kind === 'diner' ? odd : y % 2], x * T, y * T, T, T);
+        r(R.floor[p.kind === 'barber' || p.kind === 'clinic' || p.kind === 'cafe' || p.kind === 'diner' ? odd : y % 2], x * T, y * T, T, T);
         if (p.kind === 'shop' || p.kind === 'hall') { r('#00000018', x * T, y * T + 15, T, 1); r('#00000018', x * T + (y % 2 ? 4 : 12), y * T, 1, T); }
       }
       r(R.wall, 0, 0, w, WALL - 8); r('#00000022', 0, WALL - 18, w, 10); r('#2a1f2d', 0, WALL - 9, w, 2); r('#00000030', 0, WALL - 7, w, 5);

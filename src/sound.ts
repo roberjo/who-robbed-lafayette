@@ -16,6 +16,10 @@ export const jingle = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 
 export const honk = () => { tone(349, 0, .16, .04, 'sawtooth'); tone(440, 0, .16, .04, 'sawtooth'); };
 export const splash = () => { for (let i = 0; i < 5; i++) tone(500 + Math.random() * 900, i * .03, .06, .02, 'triangle'); };
 export const alarm = () => { tone(740, 0, .08, .05); tone(740, .13, .08, .05); };
+export const whoosh = () => { tone(300, 0, .07, .03, 'triangle'); tone(180, .05, .08, .025, 'triangle'); };
+export const bonk = () => { tone(190, 0, .07, .08); tone(95, .05, .14, .08, 'triangle'); };
+export const groan = () => { tone(92, 0, .5, .035, 'sawtooth'); tone(78, .35, .6, .03, 'sawtooth'); };
+export const tink = () => { tone(2100, 0, .12, .05, 'triangle'); tone(2800, .06, .3, .04, 'triangle'); };
 export const ouch = () => { tone(220, 0, .12, .06, 'sawtooth'); tone(147, .1, .22, .06, 'sawtooth'); };
 export const pop = () => { for (let i = 0; i < 4; i++) tone(120 + Math.random() * 260, i * .04, .12, .025, 'triangle'); };
 let hiss: GainNode | undefined;

@@ -286,6 +286,14 @@ const simple: Record<string, [number, number, (g: Ctx) => void]> = {
   cockade: [12, 12, g => { ell(g, INK, 6, 6, 6, 6); ell(g, '#d8372f', 6, 6, 5, 5); ell(g, '#fffaf0', 6, 6, 4, 4); ell(g, '#3b6fc0', 6, 6, 2, 2); }],
   heldpie: [14, 14, g => { ell(g, INK, 7, 4, 7, 4); ell(g, '#c9c3cc', 7, 4, 6, 3); ell(g, '#e0a030', 7, 3, 5, 3); rect(g, '#d8372f', 4, 2, 2, 1); rect(g, '#d8372f', 8, 3, 2, 1); rect(g, '#d8372f', 6, 4, 2, 1); }],
   candle: [8, 32, g => { rect(g, '#f2c53d', 3, 1, 2, 3); rect(g, '#ffe7a3', 3, 2, 1, 1); rect(g, INK, 2, 4, 4, 7); rect(g, '#fffaf0', 3, 4, 2, 6); rect(g, '#d8372f', 1, 10, 6, 2); }],
+  labshelf: [48, 40, g => { box(g, '#c3d3d6', 0, 0, 48, 40); for (const y of [4, 16, 28]) { rect(g, '#7f949a', 2, y + 9, 44, 2); for (let x = 5; x < 43; x += 6) { const col = ['#8fe05a', '#5ab4e0', '#e0607a', '#f2c53d'][(x + y) % 4]; rect(g, INK, x - 1, y + 1, 5, 8); rect(g, '#f4ffff', x, y + 2, 3, 2); rect(g, col, x, y + 4, 3, 4); } } }],
+  bed: [44, 28, g => { box(g, '#8a9aa0', 1, 10, 42, 12); box(g, '#f4f8f8', 2, 6, 40, 12); box(g, '#d7ecf0', 3, 5, 10, 10); rect(g, '#7fb7c4', 15, 8, 26, 8); rect(g, INK, 5, 22, 3, 5); rect(g, INK, 36, 22, 3, 5); }],
+  fist: [10, 9, g => { box(g, '#e8b088', 0, 0, 10, 9); rect(g, '#b97f5c', 3, 2, 1, 5); rect(g, '#b97f5c', 6, 2, 1, 5); }],
+  swingbar: [22, 7, g => { rect(g, INK, 0, 1, 22, 5); rect(g, '#b02a28', 1, 2, 18, 3); rect(g, INK, 17, 0, 5, 4); rect(g, '#d8564a', 18, 1, 3, 2); rect(g, '#e07a6a', 2, 2, 14, 1); }],
+  firebarrel: [16, 26, g => { rect(g, '#f2c53d', 4, 2, 3, 8); rect(g, '#ee7b30', 7, 0, 3, 10); rect(g, '#f2c53d', 10, 4, 2, 6); rect(g, '#ffe7a3', 7, 5, 2, 4); box(g, '#5f5a5a', 2, 9, 12, 16); rect(g, '#7c7575', 3, 14, 10, 1); rect(g, '#7c7575', 3, 19, 10, 1); rect(g, '#b86a3a', 4, 16, 3, 2); }],
+  goo: [30, 14, g => { ell(g, '#4f7a2a', 13, 7, 12, 6); ell(g, '#8fe05a', 13, 6, 10, 4); ell(g, '#8fe05a', 25, 9, 4, 3); ell(g, '#d6ff9a', 10, 5, 3, 1); }],
+  litter: [28, 14, g => { for (const [x, y, c] of [[2, 3, '#e9dcc0'], [12, 8, '#fffaf0'], [20, 2, '#d9cdb4'], [8, 1, '#b86a5a']] as const) { rect(g, INK, x, y, 7, 5); rect(g, c, x + 1, y + 1, 5, 3); } }],
+  tipped: [24, 18, g => { rect(g, INK, 2, 4, 18, 11); for (let x = 3; x < 19; x += 3) rect(g, '#b9c4cc', x, 5, 2, 9); rect(g, '#e0483e', 18, 2, 4, 3); ell(g, INK, 5, 3, 3, 3); ell(g, INK, 14, 3, 3, 3); }],
   foldmap: [20, 16, g => { box(g, '#f4ead0', 0, 2, 20, 13); rect(g, '#8fb565', 2, 4, 5, 9); rect(g, '#6cc3da', 8, 4, 4, 9); rect(g, '#8fb565', 13, 4, 5, 9); rect(g, '#c9bb9c', 7, 3, 1, 11); rect(g, '#c9bb9c', 12, 3, 1, 11); rect(g, '#d8372f', 14, 6, 3, 1); rect(g, '#d8372f', 15, 5, 1, 3); rect(g, '#f2c53d', 3, 9, 8, 1); }],
   chest: [28, 24, g => { box(g, '#8a5a32', 0, 8, 28, 16); box(g, '#a8703f', 0, 0, 28, 10); for (const x of [4, 21]) rect(g, '#f2c53d', x, 1, 3, 22); box(g, '#f2c53d', 11, 7, 6, 7); rect(g, INK, 13, 9, 2, 3); }],
   chestopen: [28, 28, g => { box(g, '#8a5a32', 0, 0, 28, 10); rect(g, '#3a2a20', 2, 2, 24, 6); box(g, '#2a1f2d', 0, 9, 28, 6); box(g, '#8a5a32', 0, 14, 28, 14); for (const x of [4, 21]) rect(g, '#f2c53d', x, 15, 3, 12); }],
@@ -409,15 +417,25 @@ const COSTUMES: Record<string, Look> = {
   kid0: { skin: '#f4f1ea', hair: '#f4f1ea', shirt: '#f4f1ea', pants: '#f4f1ea', skirt: true }, kid1: { skin: '#7fb35a', hair: '#2a1f2d', shirt: '#4a3560', pants: '#4a3560', hat: '#3a2a50', skirt: true },
   kid2: { skin: '#e2a67e', hair: '#ee7b30', shirt: '#ee7b30', pants: '#4d7a35', hat: '#4d7a35' }, kid3: { skin: '#c9d6e0', hair: '#1f1b2e', shirt: '#2a1f2d', pants: '#2a1f2d' },
   santa: { skin: '#f0c4a0', hair: '#f4f1ea', shirt: '#d8372f', pants: '#d8372f', hat: '#d8372f', beard: '#fffaf0' }, bunny: { skin: '#fffaf0', hair: '#f4e6ee', shirt: '#f7a8c0', pants: '#f4e6ee' },
+  zombie0: { skin: '#8fb06a', hair: '#3a4030', shirt: '#7c8f9c', pants: '#4a4a55' }, zombie1: { skin: '#9dbb78', hair: '#6b5a3a', shirt: '#a86a5a', pants: '#4f5a48', bun: true },
+  zombie2: { skin: '#84a562', hair: '#d8d3c4', shirt: '#8a6a94', pants: '#5a5148', glasses: true }, zombie3: { skin: '#a3bf80', hair: '#2f2f2a', shirt: '#b9a86a', pants: '#57604f', beard: '#4a4a3a' },
+  zombie4: { skin: '#93b56c', hair: '#8a4a2a', shirt: '#ff8a4a', pants: '#2f3a55', hat: '#ff8a4a' }, zombie5: { skin: '#7f9f5c', hair: '#2a2a2a', shirt: '#b02a28', pants: '#e9e2d0', hat: '#b02a28' },
   band: { skin: '#b77a52', hair: '#2f2026', shirt: '#d8372f', pants: '#fffaf0', hat: '#d8372f' },
 };
 
+/** Planks over the windows and a hand-painted sign, for when the neighbors are hungry. */
+export function boards(b: Building, words?: string): HTMLCanvasElement {
+  const W = b.w * 16, [c, g] = canvas(W, 46), mid = W / 2, span = Math.min(mid - 18, 56);
+  for (const x0 of [mid - 13 - span, mid + 13]) for (const [i, tilt] of [[0, 2], [1, -2], [2, 1]] as const) for (let x = 2; x < span - 2; x++) { const y = 20 + i * 8 + Math.round((x / span - .5) * tilt * 2); rect(g, INK, x0 + x, y - 1, 1, 7); rect(g, i % 2 ? '#a9764a' : '#b98656', x0 + x, y, 1, 5); if (x === 5 || x === span - 6) rect(g, '#5a4636', x0 + x, y + 2, 1, 1); }
+  if (words) { const w = signWidth(words) + 8, x = Math.max(0, mid - w / 2); rect(g, INK, x - 1, 2, w + 2, 12); rect(g, '#e9dcc0', x, 3, w, 10); sign(g, words, mid, 5, '#b02a28'); }
+  return c;
+}
 export function makeArt(t: Phaser.Textures.TextureManager, extras: string[], season: Season, holidays: Holiday[]) {
   for (const [k, [w, h, draw]] of Object.entries(DECOR)) { const [c, g] = canvas(w, h); draw(g); t.addCanvas(k, c); }
   if (holidays[0]) { t.addCanvas('float0', float(holidays[0], false)); t.addCanvas('float1', float(holidays[0], true)); }
   for (const [k, look] of [...Object.entries(PEOPLE), ...Object.entries(COSTUMES), ...extras.map(id => [id, stranger(id)] as const)]) {
     const [c, g] = canvas(16 * 9, 24);
-    for (let d = 0; d < 3; d++) for (let f = 0; f < 3; f++) person(g, (d * 3 + f) * 16, d, f, look);
+    for (let d = 0; d < 3; d++) for (let f = 0; f < 3; f++) { const o = (d * 3 + f) * 16; person(g, o, d, f, look); if (k.startsWith('zombie')) { const y = 13 + (f ? 1 : 0); if (d === 2) { box(g, look.skin, o + 10, y, 6, 3); rect(g, look.shirt, o + 9, y + 1, 3, 1); } else if (d === 0) for (const x of [2, 11]) box(g, look.skin, o + x, y, 3, 6); if (d !== 1) rect(g, '#e9f0b0', o + (d ? 10 : 5), 8 + (f ? 1 : 0), 1, 1); } }
     const tx = t.addCanvas(k, c)!;
     for (let i = 0; i < 9; i++) tx.add(i, 0, i * 16, 0, 16, 24);
   }

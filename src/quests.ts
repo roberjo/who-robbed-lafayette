@@ -2,12 +2,14 @@
 // A quest is a list of steps. Each step waits at one place until you talk there.
 import type { Flag, Flags, Page } from './story';
 import type { Gear, Item } from './pack';
+import { OUTBREAK } from './outbreak';
 
 export interface Step {
   at: string;        // a spot's id, 'in:<building>' for whoever's inside, or 'thing1@<building>'
   hint: string;      // what the journal says to do next
   say: (night: boolean) => Page[];  // a page with `next` finishes the step
   night?: true;
+  gives?: Gear;      // handed over when the step is done
   need?: Item; lack?: Page[];       // uses one up
   pickup?: { zone: string; x: number; y: number; sprite: string };
 }
@@ -102,6 +104,7 @@ export const ENDINGS: Partial<Record<Flag, { title: string; text: string[] }>> =
 };
 
 export const SIDE: Quest[] = [
+  OUTBREAK,
   { id: 'trade', name: 'One good trade', gear: 'hat', cash: 15, after: 'One left shoe became one captain’s hat. Economists are furious.', steps: [
     { at: 'in:shoes', hint: 'Talk to Mr. Tuttle at the shoe store', say: () => [
       tuttle('Twenty-nine years I’ve been trying to sell this left shoe.'), n('Just the left one?'), tuttle('The right one walked off.'),
@@ -240,6 +243,7 @@ function mic(): Page[] {
 
 /** Overheard when you chat with someone again. The first ones point to quests you haven't started. */
 const LEADS: Record<string, string> = {
+  outbreak: '“That clinic over by the library gives new folks a free checkup. In and out. What’s the worst that could happen?”',
   trade: '“Mr. Tuttle’s still got that one shoe. Says somebody could trade it into something, if they had the gumption.”', dale: '“Somebody ought to help Dale. Not me. Somebody.”',
   casserole: '“Don’t mention casserole in front of Miss Opal. Or Reverend Sue. Or near a window.”', cats: '“Six lost cats on that board at Frulee Coffee. SIX. And I’ve only ever seen the one.”',
   ghost: '“My cousin saw a ghost at the fountain after dark. Said he was real polite.”', mic: '“Open mic over at Boyd Park some night soon. Gus is desperate.”', goose: '“Randy and that goose are going to end up in court.”',
