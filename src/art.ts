@@ -284,6 +284,8 @@ const simple: Record<string, [number, number, (g: Ctx) => void]> = {
   mark: [10, 16, g => { box(g, '#f2c53d', 2, 0, 6, 10); box(g, '#f2c53d', 2, 11, 6, 5); }],
   bubbleq: [14, 15, g => { box(g, '#f2c53d', 0, 0, 14, 11); rect(g, INK, 5, 11, 4, 1); rect(g, '#f2c53d', 6, 10, 2, 2); rect(g, INK, 6, 12, 2, 1); rect(g, INK, 6, 2, 2, 5); rect(g, INK, 6, 8, 2, 1); }],
   cockade: [12, 12, g => { ell(g, INK, 6, 6, 6, 6); ell(g, '#d8372f', 6, 6, 5, 5); ell(g, '#fffaf0', 6, 6, 4, 4); ell(g, '#3b6fc0', 6, 6, 2, 2); }],
+  heldpie: [14, 14, g => { ell(g, INK, 7, 4, 7, 4); ell(g, '#c9c3cc', 7, 4, 6, 3); ell(g, '#e0a030', 7, 3, 5, 3); rect(g, '#d8372f', 4, 2, 2, 1); rect(g, '#d8372f', 8, 3, 2, 1); rect(g, '#d8372f', 6, 4, 2, 1); }],
+  candle: [8, 32, g => { rect(g, '#f2c53d', 3, 1, 2, 3); rect(g, '#ffe7a3', 3, 2, 1, 1); rect(g, INK, 2, 4, 4, 7); rect(g, '#fffaf0', 3, 4, 2, 6); rect(g, '#d8372f', 1, 10, 6, 2); }],
   foldmap: [20, 16, g => { box(g, '#f4ead0', 0, 2, 20, 13); rect(g, '#8fb565', 2, 4, 5, 9); rect(g, '#6cc3da', 8, 4, 4, 9); rect(g, '#8fb565', 13, 4, 5, 9); rect(g, '#c9bb9c', 7, 3, 1, 11); rect(g, '#c9bb9c', 12, 3, 1, 11); rect(g, '#d8372f', 14, 6, 3, 1); rect(g, '#d8372f', 15, 5, 1, 3); rect(g, '#f2c53d', 3, 9, 8, 1); }],
   chest: [28, 24, g => { box(g, '#8a5a32', 0, 8, 28, 16); box(g, '#a8703f', 0, 0, 28, 10); for (const x of [4, 21]) rect(g, '#f2c53d', x, 1, 3, 22); box(g, '#f2c53d', 11, 7, 6, 7); rect(g, INK, 13, 9, 2, 3); }],
   chestopen: [28, 28, g => { box(g, '#8a5a32', 0, 0, 28, 10); rect(g, '#3a2a20', 2, 2, 24, 6); box(g, '#2a1f2d', 0, 9, 28, 6); box(g, '#8a5a32', 0, 14, 28, 14); for (const x of [4, 21]) rect(g, '#f2c53d', x, 15, 3, 12); }],

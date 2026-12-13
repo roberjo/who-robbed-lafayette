@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { building as buildingArt, bunting, canvas, ell, makeArt, type Ctx } from './art';
 import { CLUE_SPOTS, COUNTY, F, ROADS, SIGHTS, whereIs, SPAWN, doorOf, getZone, rim, steps, type Light, type Person, type Spot, type Zone } from './world';
-import { CARDS, DALE_BARKS, DAWN, DUSK, FAINT, INTRO, ITEMS, JAR, TALK, journal, objective, type Flag, type Flags, type Page } from './story';
+import { CARDS, DALE_BARKS, PIE_BARKS, DAWN, DUSK, FAINT, INTRO, ITEMS, JAR, TALK, journal, objective, type Flag, type Flags, type Page } from './story';
 import { PLACES } from './places';
 import { HOLIDAYS, SKY, holidayTalk, holidaysOn, nextDate, roll, seasonOf, setPreview, sun, temperature, today, type Holiday, type Sky } from './season';
 import { UI, controls, move } from './ui';
@@ -55,7 +55,7 @@ export class World extends Phaser.Scene {
   private units: Unit[] = []; private kids: { img: Img; x0: number; y: number; t: number }[] = [];
   private glows: Light[] = []; private lightCanvas!: HTMLCanvasElement; private lightCtx!: Ctx; private lightTex!: Phaser.Textures.CanvasTexture; private lightImg!: Img; private glow: Record<string, HTMLCanvasElement> = {};
   private walk = 0; private wet = false; private saveAt = 0; private safe = 0; private switching = false;
-  private stuck = 0; private bark = 0; private nextBoom = 0; private flash = 0; private nextFlash = 6; private hudAt = 0; private artKeys: string[] = [];
+  private stuck = 0; private bark = 0; private pies = 0; private nextBoom = 0; private flash = 0; private nextFlash = 6; private hudAt = 0; private artKeys: string[] = [];
   private cx = SPAWN.x; private cy = SPAWN.y;
 
   constructor() { super('world'); }
@@ -110,7 +110,7 @@ export class World extends Phaser.Scene {
     const before = new Set(this.textures.getTextureKeys());
     this.holidays = holidaysOn(today());
     this.sky = roll(today(), this.clock / 60); this.skyAmt = 1; this.skyLeft = 150;
-    makeArt(this.textures, [...Object.keys(PLACES), 'sound', 'fan', 'randy', 'captain', 'stargazer', 'guard', 'professor', 'frisbee', 'gardener', 'volley', 'tennis', 'soccer', 'coach', ...Array.from({ length: 6 }, (_, i) => 'crowd' + i), ...HOLIDAYS.map(h => 'h-' + h.id)], seasonOf(today()), this.holidays);
+    makeArt(this.textures, [...Object.keys(PLACES), 'pieguy', 'sound', 'fan', 'randy', 'captain', 'stargazer', 'guard', 'professor', 'frisbee', 'gardener', 'volley', 'tennis', 'soccer', 'coach', ...Array.from({ length: 6 }, (_, i) => 'crowd' + i), ...HOLIDAYS.map(h => 'h-' + h.id)], seasonOf(today()), this.holidays);
     const pig = this.textures.get('spark'); if (pig) pig.setFilter(Phaser.Textures.FilterMode.NEAREST);
     this.textures.addCanvas('rim', rim()); this.textures.addCanvas('steps', steps());
     this.artKeys = this.textures.getTextureKeys().filter(k => !before.has(k));
@@ -397,7 +397,7 @@ export class World extends Phaser.Scene {
     if (this.treated.includes(id)) return [{ who, text: 'I already got yours. I’m not a criminal.' }];
     return [{ who, text: 'Trick or treat!', choices: [
       { label: `Give candy (you have ${k.items.candy})`, then: [{ text: '', run: () => {
-        if (!k.items.candy) return 'You have no candy. You offer the spiritual casserole. It is declined. Try the bank, the antique shop or the coffee shop.';
+        if (!k.items.candy) return 'You have no candy. You offer the spiritual casserole. It is declined. Try the bank, the antique shop or Frulee Coffee.';
         k.items.candy--; this.treated.push(id); sfx.select();
         const lots = this.treated.filter(t => t.startsWith('trick-')).length;
         if (this.zone.id === 'lots' && lots === 6) { this.dignity = this.hearts; k.cash += 10; sfx.jingle(); this.hud(true); return 'That’s every kid in the lot! Both churches vote you Best Trunk. You don’t have a trunk. You win $10 and your DIGNITY BACK.'; }
@@ -521,6 +521,10 @@ export class World extends Phaser.Scene {
   update(time: number, ms: number) {
     const dt = Math.min(ms, 50) / 1000, p = this.p, z = this.zone;
     const paused = this.ui.busy || this.switching;
+    if (z.id === 'in:whosepie' && !paused && time > this.bark) {
+      this.bark = time + 5000; const q = this.folk.find(q => q.f.id === 'pieguy'), dx = p.x - (q?.f.x ?? 0), dy = p.y - (q?.f.y ?? 0), side = Math.abs(dx) > Math.abs(dy);
+      q?.img.setFrame((side ? 2 : dy < 0 ? 1 : 0) * 3).setFlipX(side && dx < 0); sfx.alarm(); this.ui.toast(PIE_BARKS[this.pies++ % PIE_BARKS.length]);
+    }
     let mx = paused ? 0 : move.x, my = paused ? 0 : move.y;
     if (this.tipsy > 0 && (mx || my) && !still.matches) { const w = Math.sin(time / 420) * .45; [mx, my] = mx && my ? [mx, my] : mx ? [mx, w] : [w, my]; }
     const wet = !this.boat && z.water(p.x, p.y - 2);

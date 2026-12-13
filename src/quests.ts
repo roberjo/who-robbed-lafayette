@@ -114,7 +114,7 @@ export const SIDE: Quest[] = [
     { at: 'kip', hint: 'Trade the bow tie. Kip’s costume looks bare at the neck', say: () => [
       kip('Hold! What splendor is this? Mine neck hath been naked since Act One!'), n('You clip it on him. He stands four inches taller.'),
       kip('In trade, take my blade! ’Tis foam, yet it hath slain mine cousin nightly and twice on Saturdays.'), n('You got a FOAM SWORD!', next)] },
-    { at: 'in:pizza', hint: 'Trade the foam sword. Somebody must have a terrible time cutting things. Try Sal, at the pizza place', say: () => [
+    { at: 'in:pizza', hint: 'Trade the foam sword. Somebody must have a terrible time cutting things. Try Sal, at Pizza Zilla', say: () => [
       sal('You want to know why it takes forty minutes?'), n('You’ve wondered.'), sal('Pizza cutter broke in March. We’ve been using a spoon.'),
       n('You offer the foam sword. He swings it once. Eight perfect slices.'), sal('…That shouldn’t work.'), n('Nobody discusses it further.'),
       sal('Here. The Garage Door. It’s a pizza the size of a garage door. It doesn’t fit in the building.'), n('You got THE GARAGE DOOR!', next)] },
@@ -168,7 +168,7 @@ export const SIDE: Quest[] = [
         ['They taste the same', [n('Gasps. A hat falls off.'), glenda('FINALLY. Turn the dish over, honey.'), ...recipe()]])] },
   ] },
   { id: 'cats', name: 'Six lost cats', items: { candy: 8 }, cash: 10, after: 'One cat, six names, full legal representation.', steps: [
-    { at: 'thing1@coffee', hint: 'Check the community board at the coffee shop', say: () => [
+    { at: 'thing1@coffee', hint: 'Check the community board at Frulee Coffee', say: () => [
       n('Six LOST CAT posters. Duke. Princess. Mr. Business. Tax Return. Biscuit. Steve.'), n('You step back. You step back further.'), n('It’s the same cat.'),
       n('At the bottom: one FOUND CAT. “Very smug. Won’t say where it lives. See Bernadette, at Yarn.”', next)] },
     { at: 'in:yarn', hint: 'Ask Bernadette about the smug cat, at the yarn shop', say: () => [
@@ -241,7 +241,7 @@ function mic(): Page[] {
 /** Overheard when you chat with someone again. The first ones point to quests you haven't started. */
 const LEADS: Record<string, string> = {
   trade: '“Mr. Tuttle’s still got that one shoe. Says somebody could trade it into something, if they had the gumption.”', dale: '“Somebody ought to help Dale. Not me. Somebody.”',
-  casserole: '“Don’t mention casserole in front of Miss Opal. Or Reverend Sue. Or near a window.”', cats: '“Six lost cats on that board at the coffee shop. SIX. And I’ve only ever seen the one.”',
+  casserole: '“Don’t mention casserole in front of Miss Opal. Or Reverend Sue. Or near a window.”', cats: '“Six lost cats on that board at Frulee Coffee. SIX. And I’ve only ever seen the one.”',
   ghost: '“My cousin saw a ghost at the fountain after dark. Said he was real polite.”', mic: '“Open mic over at Boyd Park some night soon. Gus is desperate.”', goose: '“Randy and that goose are going to end up in court.”',
   truck: '“Renée over at the food truck could use a hand. She pays, too.”', map: '“Somebody threw out a good map, right by the trash can on the square.”',
 };

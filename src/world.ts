@@ -115,14 +115,14 @@ function square(): Zone {
       { id: 'shoes', col: 14, row: 0, w: 6, h: 5, wall: '#6f88a0', trim: '#e9e2d0', text: 'SHOES', awning: '#d8372f' },
       { id: 'annex', col: 34, row: 0, w: 8, h: 5, wall: '#cfc3ab', trim: '#f4ecd8', text: 'CITY HALL ANNEX ANNEX' },
       { id: 'yarn', col: 28, row: 0, w: 6, h: 5, wall: '#b86f86', trim: '#f4dfe0', text: 'YARN', awning: '#b565b8' },
-      { id: 'coffee', col: 42, row: 0, w: 6, h: 5, wall: '#7c6a58', trim: '#e6d3b0', text: 'COFFEE', awning: '#8a5a3c' },
+      { id: 'coffee', col: 42, row: 0, w: 6, h: 5, wall: '#7c6a58', trim: '#e6d3b0', text: 'FRULEE COFFEE', awning: '#8a5a3c' },
       { id: 'records', col: 0, row: 7, w: 6, h: 5, wall: '#4f7c7a', trim: '#e9d8b0', text: 'RECORDS', awning: '#ee7b30' },
 { id: 'law', col: 0, row: 15, w: 6, h: 5, wall: '#8f4436', trim: '#d9c3a0', text: 'LAW. ALSO EGGS.' },
       { id: 'barber', col: 0, row: 23, w: 6, h: 5, wall: '#c7b69a', trim: '#f4ecd8', text: 'BARBER', awning: '#d8372f' },
       { id: 'hardware', col: 0, row: 31, w: 6, h: 5, wall: '#9b5a3c', trim: '#dcc59a', text: 'HARDWARE' },
       { id: 'gentrys', col: 0, row: 39, w: 6, h: 5, wall: '#7a3f2c', trim: '#e0b060', text: "GENTRY'S BBQ", awning: '#b84a32' },
       { id: 'hotdogs', col: 42, row: 38, w: 6, h: 5, wall: '#f4ead0', trim: '#d8372f', text: "BARLEY YOSEF'S", sub: 'WORLDS BEST HOTDOGS' },
-      { id: 'books', col: 42, row: 7, w: 6, h: 5, wall: '#59708c', trim: '#e6dcc4', text: 'BOOKS', awning: '#3f7d5a' },
+      { id: 'books', col: 42, row: 7, w: 6, h: 5, wall: '#59708c', trim: '#e6dcc4', text: 'SO GOOD BOOKS', awning: '#3f7d5a' },
       { id: 'church', col: 42, row: 17, w: 6, h: 5, wall: '#a84f3f', trim: '#f7f2e6', text: 'FIRST SECOND BAPTIST', kind: 'church' },
       { id: 'methodist', col: 42, row: 29, w: 6, h: 5, wall: '#c9bfae', trim: '#fffaf0', text: 'SECOND FIRST METHODIST', kind: 'church' },
       { id: 'brewery', col: 12, row: 35, w: 9, h: 5, wall: '#8c4a36', trim: '#e0b060', text: 'BOLD HOP BREWING', awning: '#e0a030' },
@@ -196,7 +196,7 @@ function events(): Zone {
     grass: (x, y) => grass(x / T | 0, y / T | 0),
     buildings: [
       { id: 'tux', col: 0, row: 6, w: 6, h: 5, wall: '#3f4a5c', trim: '#e9e2d0', text: 'TUX RENTAL', awning: '#57407c' },
-      { id: 'pizza', col: 13, row: 6, w: 7, h: 5, wall: '#c4a880', trim: '#f4e6c8', text: 'PIZZA', awning: '#d8372f' },
+      { id: 'pizza', col: 13, row: 6, w: 7, h: 5, wall: '#c4a880', trim: '#f4e6c8', text: 'PIZZA ZILLA', awning: '#d8372f' },
       { id: 'delavant', col: 23, row: 4, w: 12, h: 7, wall: '#59405f', trim: '#e8c982', text: "DEL'AVANT EVENT CENTER", kind: 'grand' },
       { id: 'barn', col: 42, row: 6, w: 9, h: 5, wall: '#a8342f', trim: '#fffaf0', text: 'THE WEDDING BARN', kind: 'barn' },
     ],
@@ -254,6 +254,7 @@ function college(): Zone {
       { id: 'dodd', col: 36, row: 5, w: 8, h: 5, wall: '#c9c2b4', trim: '#8a94a0', text: 'LAMAR DODD ART CENTER' },
       { id: 'lewis', col: 45, row: 4, w: 9, h: 6, wall: '#a5523d', trim: '#e9e2d0', text: 'LEWIS LIBRARY' },
       { id: 'library', col: 43, row: 27, w: 11, h: 6, wall: '#b9a58a', trim: '#f4ecd8', text: 'LAGRANGE MEMORIAL LIBRARY' },
+      { id: 'marvelas', col: 6, row: 27, w: 8, h: 5, wall: '#5f7f5a', trim: '#f4e6c8', text: 'MARVELAS', sub: 'PIZZA' },
     ],
     folk: [{ id: 'professor', look: 'professor', x: 462, y: 226, dir: 0 }, { id: 'frisbee', look: 'frisbee', x: 260, y: 300, dir: 2 }],
     spots: [{ id: 'collegeSign', x: 444, y: 312, r: 20, lift: 20 }, { id: 'bench', x: 330, y: 250, r: 20, lift: 18 }],
@@ -328,7 +329,7 @@ function campus(): Zone {
     P('bleachers', 300, 552, [176, 30]), P('bleachers', 500, 552, [176, 30]), P('scoreboard', 780, 700, [60, 8]), P('calltower', 930, 692, [54, 26]), P('topiary', 886, 694, [10, 6]), P('topiary', 974, 694, [10, 6]),
     ...[[90, 560], [710, 560], [90, 840], [710, 840]].map(([x, y]) => P('floodlight', x, y, [8, 6])),
     ...[[444, 180], [524, 180], [444, 396], [524, 396], [200, 500], [420, 500], [640, 500], [860, 500], [870, 396], [690, 396], [540, 24], [830, 180]].map(([x, y]) => P('lamp', x, y, [6, 4])),
-    ...[[880, 80, 0], [960, 140, 1], [920, 200, 0], [860, 600, 0], [1000, 640, 1], [880, 800, 0], [980, 820, 1], [40, 640, 1], [30, 860, 0], [820, 880, 1], [400, 190, 0]].map(([x, y, k]) => P('tree' + k, x, y, [9, 6])),
+    ...[[880, 80, 0], [960, 140, 1], [920, 200, 0], [860, 600, 0], [1000, 640, 1], [910, 830, 0], [980, 820, 1], [40, 640, 1], [30, 860, 0], [720, 890, 1], [400, 190, 0]].map(([x, y, k]) => P('tree' + k, x, y, [9, 6])),
     P('signpost', 540, 404, [8, 4]), P('bench', 630, 176, [28, 8]), P('bench', 750, 176, [28, 8]), ...[560, 690].map(x => P('flowers', x, 372, [30, 10])),
   ];
   const court = hit;
@@ -338,6 +339,7 @@ function campus(): Zone {
     buildings: [
       { id: 'auditorium', col: 34, row: 14, w: 13, h: 8, wall: '#a5523d', trim: '#f4ecd8', text: 'CALLAWAY AUDITORIUM', kind: 'grand' },
       { id: 'palace', col: 50, row: 15, w: 12, h: 7, wall: '#e6d6b8', trim: '#fffaf0', text: 'THE PALACE ON DALLIS', kind: 'grand' },
+      { id: 'whosepie', col: 47, row: 47, w: 7, h: 5, wall: '#8f4a5c', trim: '#f6e3b4', text: 'WHOSE PIE', awning: '#f2c53d' },
     ],
     folk: [
       { id: 'volley', look: 'volley', x: 588, y: 146, dir: 1 }, { id: 'v1', look: 'crowd1', x: 646, y: 66, dir: 0, mute: true }, { id: 'v2', look: 'crowd2', x: 728, y: 146, dir: 1, mute: true }, { id: 'v3', look: 'crowd3', x: 786, y: 66, dir: 0, mute: true },
@@ -493,15 +495,16 @@ const ROOMS: Record<Kind, Room> = {
   factory: { cols: 26, rows: 15, wall: '#c9d2d8', floor: ['#aab2b8', '#a2aab0'], keeper: { x: 320, y: 178 }, things: [{ x: 110, y: 136 }, { x: 380, y: 84 }],
     props: () => [P('belt', 150, 100, [208, 20]), P('belt', 150, 190, [208, 20]), P('arm', 110, 132, [18, 8]), P('arm', 190, 132, [18, 8]), P('arm', 280, 100, [18, 8]), P('desk', 380, 80, [36, 12]), P('desk', 350, 182, [36, 12])] },
 };
+const CANDLES = [[176, 92], [60, 142], [206, 142]];
 const KEEPER_REACH = 34;
 function room(id: string, back: Exit): Zone {
   const p = PLACES[id], R = ROOMS[p.kind], w = R.cols * T, h = R.rows * T + 8, mid = w / 2, WALL = 52;
   return zone({
-    id: 'in:' + id, name: '', w, h, inside: true, dark: R.dark, start: { x: mid, y: h - 22 }, props: R.props(w, h),
+    id: 'in:' + id, name: '', w, h, inside: true, dark: R.dark, start: { x: mid, y: h - 22 }, props: [...R.props(w, h), ...id === 'whosepie' ? [P('heldpie', 130, 121)] : [], ...id === 'pizza' ? CANDLES.map(([x, y]) => P('candle', x, y + 1)) : []],
     extra: (x, y) => y < WALL || x < 8 || x > w - 8 || y > h - 10 && Math.abs(x - mid) > 13,
-    folk: [{ id: 'keeper', look: id, ...R.keeper, dir: 0 }, ...R.extras ?? []],
+    folk: [{ id: 'keeper', look: id, ...R.keeper, dir: 0 }, ...R.extras ?? [], ...id === 'whosepie' ? [{ id: 'pieguy', look: 'pieguy', x: 130, y: 120, dir: 0 as const }] : []],
     spots: [{ id: 'keeper', ...R.keeper, r: KEEPER_REACH, lift: 26 }, { id: 'thing0', ...R.things[0], r: 22, lift: 26 }, { id: 'thing1', ...R.things[1], r: 22, lift: 26 }, ...id === 'library' ? [{ id: 'papers', x: 214, y: 127, r: 18, lift: 30 }] : []],
-    exits: [back], lights: [{ x: mid, y: 90, r: 110, color: 'gold' }, { x: mid, y: 60, r: 70, color: 'pink' }],
+    exits: [back], lights: [{ x: mid, y: 90, r: 110, color: 'gold' }, { x: mid, y: 60, r: 70, color: 'pink' }, ...id === 'pizza' ? CANDLES.map(([x, y]) => ({ x, y: y - 28, r: 40, color: 'gold' as const })) : []],
     ground: () => {
       const [c, g] = canvas(w, h), r = painter(g);
       for (let y = 0; y < R.rows + 1; y++) for (let x = 0; x < R.cols; x++) {

@@ -74,6 +74,7 @@ try {
     const out = await get('s.zone.id');
     await go(id); await page.keyboard.press('Space'); await settle('in:' + id);
     await talk(); if (shot && shots) { await page.waitForTimeout(1500); await snap(page, shot); }
+    if (id === 'whosepie') { const asked = await get('s.pies'); await page.waitForTimeout(11000); if (await get('s.pies') < asked + 2) fail('nobody keeps asking about the pie'); await snap(page, 'whosepie'); await visit('pieguy', null, 'whosepie-talk'); }
     await visit('keeper', want); await closeCard(); await visit('thing0'); await visit('thing1');
     const e = (await get('s.zone.exits[0].box')); await go({ x: e[0] + e[2] / 2, y: e[1] + 3, r: 8 }); await page.keyboard.down('ArrowDown'); await page.waitForTimeout(250); await page.keyboard.up('ArrowDown'); await settle(out);
     console.log('ok inside', id);

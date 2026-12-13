@@ -46,7 +46,16 @@ export const STOCK: Record<string, Offer[]> = {
   boutique: [{ label: 'Sweater that says “blessed”', price: 8, gear: 'coat', line: 'It was $48. She saw your face and made it $8.' }],
   shoes: [{ label: 'Raincoat', price: 5, gear: 'raincoat', line: '“Final sale,” says Mr. Tuttle, for the 29th year.' }],
   antiques: [{ label: 'Bag of candy', price: 2, item: 'candy', n: 6, line: 'Six butterscotches. Vintage. They’re all technically one butterscotch now.' }],
-  pizza: [{ label: 'A slice', price: 3, meal: true, line: 'It takes forty minutes. It’s worth thirty-eight of them.' }, togo(3, 'A slice in a box. The box is also very good.')],
+  pizza: [
+    { label: 'Pizza by candlelight', price: 6, meal: true, line: 'PIZZA BY CANDLELIGHT. Sal lights the candle when you order. Forty minutes later the pizza arrives and the candle has passed away. It’s still the best date you’ve had since moving here.' },
+    { label: 'A salad', price: 4, meal: true, line: 'A SALAD. The whole kitchen comes out to see who ordered it. It’s a good salad. It has a slice of pizza on it, “for balance.”' },
+    { label: 'A slice', price: 3, meal: true, line: 'It takes forty minutes. It’s worth thirty-eight of them.' }, togo(3, 'A slice in a box. The box is also very good.')],
+  marvelas: [
+    { label: 'Fried pickles', price: 4, meal: true, line: 'FRIED PICKLES. You came for pizza. You’ve forgotten what pizza is.' },
+    { label: 'Wings and sauce', price: 5, meal: true, line: 'WINGS and SAUCE. You asked how hot the sauce was. A student at the next table put a hand on your shoulder.' },
+    { label: 'A Bold Hop pint', price: 4, drink: true, line: 'Local beer, from Bold Hop on the square. It traveled nine blocks and it’s proud of every one.' },
+    { ...togo(3, 'A slice in a box. Somebody’s notes are printed on the lid. You learn a little calculus.'), label: 'A slice to go' }],
+  whosepie: [togo(3, 'A slice to go. The box says “YOURS.” You’ve never felt so sure of anything.')],
   coffee: [{ label: 'A muffin to go', price: 3, item: 'snack', line: 'A muffin the size of a hubcap.' }, { label: 'Bag of candy', price: 2, item: 'candy', n: 6, line: 'Six fancy caramels. Sea salt. The kids will be suspicious.' }],
   renee: [togo(4, 'Curry, boxed and double-bagged. Your backpack has never smelled better.')],
   hotdogs: [togo(3, 'A dog to go, wrapped in foil, warm as a handshake.')],
@@ -58,7 +67,7 @@ export const STOCK: Record<string, Offer[]> = {
     { label: 'A can to go', price: 3, item: 'beer', line: 'One can, for later. Tess: “It’s approachable.”' }],
 };
 /** These places feed you when you stop to talk. Three dollars if you have it, on the house if you don't. */
-export const FEEDS = ['renee', 'hotdogs', 'gentrys', 'mogers'];
+export const FEEDS = ['renee', 'hotdogs', 'gentrys', 'mogers', 'whosepie'];
 
 /** What turns up on the ground, weighted by the moment. */
 export function found(night: boolean, october: boolean): Item | 'cash' {

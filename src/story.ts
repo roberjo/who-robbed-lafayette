@@ -293,6 +293,17 @@ export const TALK: Record<string, (f: Flags, night: boolean) => Page[]> = {
     ],
   }],
 
+  // Inside Whose Pie
+  pieguy: () => {
+    const pie = s('Man Holding a Pie');
+    return [{ who: 'Man Holding a Pie', text: 'WHOSE PIE is this? Is this YOUR PIE?', choices: [
+      { label: 'No', then: [pie('Then WHOSE PIE is it?'), n('You say you don’t know.'), { who: 'Man Holding a Pie', text: 'So it COULD be YOUR PIE.', choices: [
+        { label: 'I guess it could', then: [pie('HA!'), n('He writes your name on the box. He looks at it. He crosses it out.'), pie('I got excited. WHOSE PIE is this?')] },
+        { label: 'It couldn’t', then: [pie('That’s EXACTLY what somebody with a PIE would say.')] }] }] },
+      { label: 'Yes, it’s my pie', then: [pie('It IS?'), n('His whole face changes. He’s been asking since 2009.'), pie('What KIND of pie is it?'), n('You look at the pie. You can see the pie. You say pepperoni.'), n('It’s a long, terrible silence.'), pie('…Lucky guess.'), n('He reaches under the table and takes out a second pie.'), pie('Then WHOSE PIE is THIS?')] },
+      { label: 'Is it YOUR pie?', then: [n('He opens his mouth. He looks at the pie. He looks at his hands, which are holding the pie.'), pie('Nobody’s ever asked me that.'), n('He sits down. He takes a bite. He weeps.'), pie('It’s not mine. It has OLIVES.'), n('He stands back up.'), pie('WHOSE PIE IS THIS?')] }] }];
+  },
+
   // The church lots
   potluck: () => [
     s('Sister Glenda, Both Churches')('This lot’s the Baptists’. That lot’s the Methodists’. I park on the flowerbed. I’m nondenominational.'),
@@ -330,6 +341,9 @@ export const TALK: Record<string, (f: Flags, night: boolean) => Page[]> = {
     s('Officer Lyle, Gatehouse')('They’re PUNCTUAL. Nobody’s ready for it.'),
   ],
 };
+
+/** Shouted at you for as long as you're in Whose Pie. */
+export const PIE_BARKS = ['“WHOSE PIE is this?”', '“Is this YOUR PIE?”', '“WHOSE PIE is this? Is this YOUR PIE?”', '“Somebody’s PIE is getting COLD!”', '“You look like a person with a PIE.”', '“I’m going to ask ONE more time.”'];
 
 export const DALE_BARKS = ['“You LEAVING?”', '“Is that a spot?”', '“Was that a spot?!”', '“I’ll go around again.”'];
 
