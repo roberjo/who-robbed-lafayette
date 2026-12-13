@@ -1,0 +1,43 @@
+# Who Robbed Lafayette?
+
+A sarcastic 16-bit style mystery set in LaGrange and Troup County, Georgia. Find out who took the thing from the Lafayette statue's hand, or just wander around.
+
+**[Play it in your browser](https://roberjo.github.io/lafayette/)**, on a computer or a phone.
+
+![Wading in the fountain for clues](docs/fountain.png)
+
+| Friday night at the stadium | The square in December |
+|---|---|
+| ![Stadium at night](docs/stadium.png) | ![Christmas lights on the square](docs/christmas.png) |
+
+Built with Phaser, TypeScript and Vite. There are no image or sound files: the art and sounds are made in code. Made with [Claude Code](https://claude.com/claude-code).
+
+## Run it yourself
+
+    npm install
+    npm run dev      # play at the address it prints (phones on the same Wi-Fi work too)
+    npm test         # plays every quest and both endings, then the whole story in Chrome and checks every area, holiday and phone layout
+    npm run build    # one self-contained file: dist/index.html
+
+| File | What's in it |
+|---|---|
+| `src/story.ts` | Every line of dialogue, the clues and the journal. Edit jokes here. |
+| `src/quests.ts` | The last chapter, both endings, side quests, gossip and the food truck shifts (spoilers!) |
+| `src/places.ts` | What's inside each building |
+| `src/world.ts` | The areas, how they connect, and the county map |
+| `src/secrets.ts` | Hidden things, when they open and what they give you (spoilers!) |
+| `src/dens.ts` | The secret rooms |
+| `src/season.ts` | Holidays, sunrise and sunset, weather odds by month |
+| `src/pack.ts` | Supplies, prices and what each thing does |
+| `src/hazards.ts` | Geese and other mild dangers |
+| `src/art.ts` | Pixel art, drawn in code |
+| `src/scene.ts` | Movement, time of day, lighting, saving |
+| `src/ui.ts` | Dialogue box, journal, keyboard and touch controls |
+
+Keys: arrows or WASD to walk, Space to poke, J for the backpack, M for the map (once you find it), N for sound.
+
+To preview another day, open the backpack's Almanac, or add `#date-2026-07-04` to the address.
+
+The areas sit in their real compass directions from the square (positions checked against OpenStreetMap), with distances squeezed and the buildings inside each area arranged for play. Weather is simulated from monthly climate, not live.
+
+This is an unofficial work of fiction. The characters are invented, and so are the Callaway family legends (the Order, the bobbins, the vault). It isn't affiliated with or endorsed by any real place, family or business in it.

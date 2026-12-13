@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Who Robbed Lafayette?</title>
+<meta name="claude:search" content="A 16-bit style top-down adventure game set in a comic version of LaGrange and Troup County, Georgia. The player explores a town square, a college campus, sports fields, an estate with a hedge maze, a lake with kayaks and a car plant, walks into buildings, dodges geese and questions sarcastic townsfolk. Has a day and night cycle, weather, seasons and holiday decorations that follow the calendar. Pixel art RPG for keyboard or touch.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 8 8%27%3E%3Cpath fill=%27%23a8452f%27 d=%27M0 0h8v8H0z%27/%3E%3Cpath fill=%27%23f2c53d%27 d=%27M3 1h2v2h2v2H5v2H3V5H1V3h2z%27/%3E%3C/svg%3E">
+</head>
+<body>
+<main id="stage">
+  <div id="hud">
+    <div id="quest"><div id="goal"></div><div id="status"><span id="hearts" role="img"></span><span id="belly" role="img"></span><span id="cash"></span><span id="clock"></span><span id="sky"></span><button id="peek" aria-label="Goal and weather" aria-expanded="false"></button></div><div id="slots" aria-hidden="true"><i id="c-ticket"></i><i id="c-cap"></i><i id="c-bulletin"></i></div></div>
+    <div id="buttons"><button data-do="map">Map</button><button data-do="journal">Backpack</button><button data-do="mute" aria-pressed="false">Sound on</button></div>
+  </div>
+  <div id="toast" role="status"></div>
+  <div id="dialog" hidden><div id="who"></div><div id="line" aria-hidden="true"></div><div id="choices"></div><div id="more"></div></div>
+  <div id="spoken" class="sr" aria-live="polite"></div>
+  <section id="journal" class="sheet" hidden><div class="card"><h2>Backpack</h2><div id="pack"></div><h2>Journal</h2><div id="entries"></div><h3><label for="almanac">Almanac: visit another day</label></h3><select id="almanac"></select><div class="row"><button class="go" data-do="close">Close</button><button class="go touch quiet" data-do="mute" aria-pressed="false">Sound on</button></div></div></section>
+  <section id="map" class="sheet" hidden><div class="card wide"><h2 id="map-title"></h2>
+    <div id="county"><div id="chart"><svg id="roads" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><div id="places"></div></div>
+    <p>Pick a place to see what’s there. A “!” marks your next lead.</p></div>
+    <div id="area" hidden><div id="plan"></div><ol id="legend"></ol><p id="ways"></p></div>
+    <div class="row"><button class="go" id="ride" hidden>Ride there</button><button class="go quiet" id="unzoom" hidden>Whole county</button><button class="go quiet" data-do="close">Close</button></div></div></section>
+  <section id="end" class="sheet" hidden><div class="card">
+    <h2 id="card-title"></h2><div id="card-text"></div>
+    <button class="go" data-do="close">Keep wandering</button></div></section>
+  <section id="title" class="sheet" hidden><div>
+    <h1>Who Robbed<br> Lafayette?</h1>
+    <p>A small crime in a small town, investigated by someone who just got here.</p>
+    <div class="row"><button class="go" id="start">New game</button><button class="go" id="continue" hidden>Continue</button></div>
+    <small class="keys">Arrow keys or WASD to walk. Space or E to poke at things.</small><small class="touch">Stick to walk. Gold button to poke.</small>
+    <small class="fine">An unofficial work of fiction. Not affiliated with or endorsed by any real place, family or business in it.</small>
+  </div></section>
+</main>
+<div id="pad"><div id="stick"><div id="nub"></div></div><div id="padmenu"><button data-do="map">Map</button><button data-do="journal">Pack</button></div><button id="act" tabindex="-1">Poke</button></div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
