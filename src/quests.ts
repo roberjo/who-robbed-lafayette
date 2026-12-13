@@ -3,6 +3,7 @@
 import type { Flag, Flags, Page } from './story';
 import type { Gear, Item } from './pack';
 import { OUTBREAK } from './outbreak';
+import { LODGE_QUEST } from './lodge';
 
 export interface Step {
   at: string;        // a spot's id, 'in:<building>' for whoever's inside, or 'thing1@<building>'
@@ -105,6 +106,7 @@ export const ENDINGS: Partial<Record<Flag, { title: string; text: string[] }>> =
 
 export const SIDE: Quest[] = [
   OUTBREAK,
+  LODGE_QUEST,
   { id: 'trade', name: 'One good trade', gear: 'hat', cash: 15, after: 'One left shoe became one captain’s hat. Economists are furious.', steps: [
     { at: 'in:shoes', hint: 'Talk to Mr. Tuttle at the shoe store', say: () => [
       tuttle('Twenty-nine years I’ve been trying to sell this left shoe.'), n('Just the left one?'), tuttle('The right one walked off.'),
@@ -243,6 +245,7 @@ function mic(): Page[] {
 
 /** Overheard when you chat with someone again. The first ones point to quests you haven't started. */
 const LEADS: Record<string, string> = {
+  lodge: '“They finally opened the road out to Great Wolf Lodge. My nephew went down the slide and won’t stop smiling. It’s been a week.”',
   outbreak: '“That clinic over by the library gives new folks a free checkup. In and out. What’s the worst that could happen?”',
   trade: '“Mr. Tuttle’s still got that one shoe. Says somebody could trade it into something, if they had the gumption.”', dale: '“Somebody ought to help Dale. Not me. Somebody.”',
   casserole: '“Don’t mention casserole in front of Miss Opal. Or Reverend Sue. Or near a window.”', cats: '“Six lost cats on that board at Frulee Coffee. SIX. And I’ve only ever seen the one.”',

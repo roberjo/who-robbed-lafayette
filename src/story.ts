@@ -236,7 +236,7 @@ export const TALK: Record<string, (f: Flags, night: boolean) => Page[]> = {
     s('Gus, Sound Guy')('Hear that hum? Nobody else hears that hum.'),
   ],
   stage: () => [n('You step up to the amphitheater stage. The empty seats regard you warmly. It’s the best crowd you’ve ever had.')],
-  closedEast: () => [n('ROAD CLOSED. The rest of Troup County is under construction.'), n('It will be ready when it’s ready. This is also the official policy on the actual roads.')],
+  closedEast: () => [n('ROAD OPEN! Somebody has taped a gold star to the sign.'), n('“GREAT WOLF LODGE, STRAIGHT AHEAD. LISTEN FOR THE HOWLING.”')],
 
   // LaGrange College and points west
   professor: () => [

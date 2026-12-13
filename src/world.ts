@@ -2,8 +2,9 @@
 import { GRASS, canvas, ell, rnd, sign, type Building, type Ctx } from './art';
 import { seasonOf, today } from './season';
 import { PLACES, type Kind } from './places';
-import { THEATER, type DANGER } from './story';
+import { THEATER, type DANGER, type Page } from './story';
 import { den } from './dens';
+import { RIDES, curve, lodge, lodgeRoom } from './lodge';
 
 export const T = 16;
 export const F = { x: 384, y: 320 };              // fountain centre
@@ -14,7 +15,8 @@ type XY = { x: number; y: number };
 export interface Prop { key: string; x: number; y: number; solid?: [number, number] } // x,y = bottom centre; solid = footprint w,h
 export interface Person { id: string; x: number; y: number; dir: 0 | 1 | 2; flip?: boolean; look?: string; when?: 'night'; mute?: true }
 export interface Spot extends XY { id: string; r: number; lift: number; when?: 'night'; hours?: [number, number]; hidden?: boolean }
-export interface Exit { box: Box; to: string; at: XY }
+export interface Lock { quest: string; step: number; say: Page[] }
+export interface Exit { box: Box; to: string; at: XY; lock?: Lock }
 export interface Light extends XY { r: number; color: 'warm' | 'cool' | 'pink' | 'gold' | 'flood' }
 export interface Ramp { id: string; spot: XY; land: XY; water: XY }
 export interface Zone {
@@ -26,6 +28,8 @@ export interface Zone {
   blocked: (x: number, y: number, boat: boolean) => boolean;
   water: (x: number, y: number) => boolean;        // wading depth
   grass: (x: number, y: number) => boolean;
+  over?: () => HTMLCanvasElement;                    // drawn above everybody, from the top left
+  flow?: (x: number, y: number) => [number, number]; // a current that carries you
 }
 export const doorOf = (b: Building): XY => ({ x: (b.col + b.w / 2) * T, y: (b.row + b.h) * T });
 
@@ -189,7 +193,7 @@ function events(): Zone {
     ...[[80, 420, 0], [200, 430, 1], [320, 420, 0], [460, 430, 1], [600, 420, 0], [720, 430, 1]].map(([x, y, k]) => P('tree' + k, x, y, [9, 6])),
     ...[[40, 270], [210, 270], [400, 270], [570, 270], [700, 270], [260, 400], [540, 400]].map(([x, y]) => P('lamp', x, y, [6, 4])),
     ...[356, 440, 552].map(x => P('flowers', x, 210, [30, 10])), P('bench', 384, 396, [28, 8]), P('picnic', 150, 408, [42, 10]), P('picnic', 660, 408, [42, 10]),
-    ...[306, 330, 352].map(y => P('barrier', 812, y, [32, 10])),
+    P('signpost', 786, 282, [8, 4]),
   ];
   return zone({
     id: 'events', name: 'South Main Street', w: W, h: H, start: { x: 384, y: 290 }, props, dangers: ['cart', 'goose'],
@@ -200,11 +204,11 @@ function events(): Zone {
       { id: 'delavant', col: 23, row: 4, w: 12, h: 7, wall: '#59405f', trim: '#e8c982', text: "DEL'AVANT EVENT CENTER", kind: 'grand' },
       { id: 'barn', col: 42, row: 6, w: 9, h: 5, wall: '#a8342f', trim: '#fffaf0', text: 'THE WEDDING BARN', kind: 'barn' },
     ],
-    spots: [{ id: 'closedEast', x: 800, y: 320, r: 34, lift: 26 }, { id: 'bench', x: 384, y: 400, r: 20, lift: 18 }],
-    exits: [{ box: [112, 0, 64, 12], to: 'square', at: { x: 144, y: 716 } }, { box: [592, 0, 64, 12], to: 'square', at: { x: 624, y: 716 } }, { box: [0, 288, 12, 64], to: 'campus', at: { x: 996, y: 448 } }],
+    spots: [{ id: 'closedEast', x: 786, y: 286, r: 24, lift: 20 }, { id: 'bench', x: 384, y: 400, r: 20, lift: 18 }],
+    exits: [{ box: [112, 0, 64, 12], to: 'square', at: { x: 144, y: 716 } }, { box: [592, 0, 64, 12], to: 'square', at: { x: 624, y: 716 } }, { box: [0, 288, 12, 64], to: 'campus', at: { x: 996, y: 448 } }, { box: [W - 12, 288, 12, 64], to: 'lodge', at: { x: 26, y: 320 } }],
     ground: () => {
       const [c, g] = tiles(52, 28, (col, row) => road(col, row) ? 'road' : grass(col, row) ? 'grass' : 'walk');
-      dash(g, 8, 319, 800, 319); dash(g, 143, 0, 143, 280); dash(g, 623, 0, 623, 280);
+      dash(g, 8, 319, W, 319); dash(g, 143, 0, 143, 280); dash(g, 623, 0, 623, 280);
       const r = painter(g); for (let i = 0; i < 5; i++) r('#f4ead0', 362 + i * 10, 290, 5, 60);
       return c;
     },
@@ -555,10 +559,44 @@ function lots(): Zone {
   });
 }
 
-const OUTDOORS: Record<string, Zone> = Object.fromEntries([square(), boyd(), events(), college(), hills(), campus(), lake(), kia(), lots()].map(z => [z.id, z]));
+// ================= Great Wolf Lodge =================
+export const POOL = { x: 720, y: 480 };
+function resort(): Zone {
+  const W = 60 * T, H = 40 * T, pool = (x: number, y: number, grow = 0) => Math.hypot(Math.max(0, Math.abs(x - POOL.x) - 74), Math.max(0, Math.abs(y - POOL.y) - 8)) < 56 + grow;
+  const road = (_c: number, r: number) => r >= 18 && r <= 21, lot = (c: number, r: number) => c >= 2 && c <= 25 && r >= 23 && r <= 37;
+  const walk = (c: number, r: number) => c >= 15 && c <= 46 && r >= 14 && r < 18 || c >= 27 && c <= 30 && r >= 22 && r <= 30 || c >= 31 && c <= 57 && r >= 23 && r <= 37;
+  const props = [
+    ...[[90, 420, 0], [144, 420, 2], [252, 420, 1], [306, 420, 3], [90, 520, 3], [198, 520, 0], [252, 520, 2], [360, 520, 1]].map(([x, y, k]) => P('car' + k, x, y, [34, 12])),
+    ...[[40, 120], [80, 70], [180, 80], [220, 250], [780, 70], [920, 80], [900, 250], [780, 240], [470, 600], [40, 620], [430, 400], [930, 620]].map(([x, y]) => P('logpine', x, y, [10, 6])),
+    ...[[400, 250], [592, 250], [300, 280], [690, 280], [446, 480], [520, 380], [920, 380], [520, 590], [920, 590]].map(([x, y]) => P('lamp', x, y, [6, 4])),
+    ...[[560, 412], [600, 412], [840, 412], [880, 412], [560, 584], [840, 584], [880, 584]].map(([x, y]) => P('lounger', x, y, [16, 8])), P('umbrella', 580, 420, [4, 4]), P('umbrella', 860, 420, [4, 4]), P('umbrella', 860, 592, [4, 4]), P('towelpile', 530, 480, [22, 8]),
+    P('ziptower', 850, 190, [48, 12]), P('zipend', 84, 206, [8, 5]), P('flowers', 450, 244, [30, 10]), P('flowers', 544, 244, [30, 10]), P('luggage', 424, 262, [26, 10]),
+  ];
+  return zone({
+    id: 'lodge', name: 'Great Wolf Lodge', w: W, h: H, start: { x: 496, y: 250 }, props, dangers: ['goose', 'cart'],
+    grass: (x, y) => { const c = x / T | 0, r = y / T | 0; return !road(c, r) && !lot(c, r) && !walk(c, r); },
+    water: (x, y) => pool(x, y),
+    buildings: [{ id: 'lodge', col: 16, row: 3, w: 30, h: 11, wall: '#a9764a', trim: '#c98a52', text: 'GREAT WOLF LODGE', kind: 'lodge' }],
+    folk: [{ id: 'gw-valet', look: 'gw-valet', x: 450, y: 264, dir: 0 }, { id: 'gw-poolguard', look: 'gw-poolguard', x: 570, y: 486, dir: 2 }],
+    spots: [{ id: 'gw-zip', x: 850, y: 196, r: 26, lift: 70 }],
+    exits: [{ box: [0, 288, 12, 64], to: 'events', at: { x: 806, y: 320 } }],
+    lights: [{ x: POOL.x, y: POOL.y, r: 130, color: 'cool' }, { x: 496, y: 130, r: 120, color: 'gold' }],
+    ground: () => {
+      const [c, g] = tiles(60, 40, (col, row) => road(col, row) ? 'road' : lot(col, row) ? 'lot' : walk(col, row) ? 'walk' : 'grass'), r = painter(g);
+      dash(g, 8, 319, W, 319); for (const y of [398, 498]) for (let x = 63; x < 410; x += 54) r('#f4ead0', x, y, 2, 26);
+      for (let y = 400; y < 560; y += 2) for (let x = 570; x < 870; x += 2) if (pool(x, y, 6)) r(!pool(x, y) ? '#fffaf0' : !pool(x, y, -4) ? '#d8f5fb' : Math.sin(x / 12 + Math.sin(y / 8) * 2) + Math.sin(y / 5) > 1.7 ? '#a5e6f4' : '#54bfe0', x, y, 2, 2);
+      for (let x = 850; x > 108; x -= 2) r('#2a1f2d22', x, 214, 2, 1); // the cable's shadow
+      return c;
+    },
+    over: () => { const [c, g] = canvas(W, 220), p = curve(RIDES.zip.path, 60); for (const a of p) if (a.x > 92) { g.fillStyle = '#2a1f2d'; g.fillRect(Math.round(a.x), Math.round(a.y) - 36, 2, 2); } return c; },
+  });
+}
+
+const OUTDOORS: Record<string, Zone> = Object.fromEntries([square(), boyd(), events(), college(), hills(), campus(), lake(), kia(), lots(), resort()].map(z => [z.id, z]));
 /** Look up an area by id. Indoor areas are 'in:' plus the building's id. */
 export function getZone(id: string): Zone | undefined {
   if (id.startsWith('den:')) return den(id);
+  if (id.startsWith('lodge:') || id === 'in:lodge') return lodge(id);
   if (!id.startsWith('in:')) return OUTDOORS[id];
   const b = id.slice(3);
   for (const z of Object.values(OUTDOORS)) {
@@ -569,7 +607,7 @@ export function getZone(id: string): Zone | undefined {
 
 /** Where each area sits on the county map, in percent. Placed by real compass bearings from the square, distances squeezed. */
 export const COUNTY: { id: string; name: string; x: number; y: number }[] = [
-  { id: 'boyd', name: 'Boyd Park', x: 70, y: 12 }, { id: 'square', name: 'The Square', x: 70, y: 36 }, { id: 'lots', name: 'Church Lots', x: 90, y: 36 }, { id: 'events', name: 'South Main', x: 70, y: 62 },
+  { id: 'boyd', name: 'Boyd Park', x: 70, y: 12 }, { id: 'square', name: 'The Square', x: 70, y: 36 }, { id: 'lots', name: 'Church Lots', x: 90, y: 36 }, { id: 'events', name: 'South Main', x: 70, y: 62 }, { id: 'lodge', name: 'Great Wolf Lodge', x: 89, y: 72 },
   { id: 'college', name: 'College', x: 49, y: 38 }, { id: 'hills', name: 'Hills & Dales', x: 29, y: 36 }, { id: 'campus', name: 'Callaway Campus', x: 47, y: 64 }, { id: 'lake', name: 'West Point Lake', x: 11, y: 28 }, { id: 'kia', name: 'Kia Plant', x: 14, y: 86 },
 ];
 /** Sights that aren't buildings, for the map's legend. */
@@ -578,14 +616,15 @@ export const SIGHTS: Record<string, [string, number, number][]> = {
   college: [['The quad', 408, 280]], hills: [['Hedge maze', 216, 470], ['Lily pond', 600, 320], ['Boxwood garden', 632, 438]],
   campus: [['Tennis courts', 208, 100], ['Beach volleyball', 688, 96], ['Soccer field', 230, 298], ['Callaway Stadium', 400, 690], ['Callaway Tower', 930, 620]],
   kia: [['Employee parking', 460, 470]], lots: [['Upper church lot', 360, 120], ['Lower church lot', 360, 350]],
+  lodge: [['Outdoor pool', POOL.x, POOL.y], ['Zipline', 850, 150], ['Guest parking', 220, 480]],
 };
 /** Where in the county to find someone: a spot's id, 'in:<building>' or 'thing1@<building>'. */
 export function whereIs(key: string): { zone: string; x: number; y: number } | undefined {
   if (key === 'cushion') return { zone: 'campus', x: 930, y: 692 };
-  const b = key.startsWith('in:') ? key.slice(3) : key.split('@')[1];
+  const b = lodgeRoom(key) ? 'lodge' : key.startsWith('in:') ? key.slice(3) : key.split('@')[1];
   for (const z of Object.values(OUTDOORS)) {
     const found = b ? z.buildings.find(q => q.id === b) : undefined; if (found) return { zone: z.id, ...doorOf(found) };
     const s = b ? undefined : [...z.folk, ...z.spots].find(q => q.id === key); if (s) return { zone: z.id, x: s.x || F.x, y: s.y || 150 };
   }
 }
-export const ROADS: [string, string][] = [['boyd', 'square'], ['square', 'lots'], ['square', 'events'], ['square', 'college'], ['college', 'hills'], ['hills', 'lake'], ['lake', 'kia'], ['college', 'campus'], ['events', 'campus'], ['campus', 'kia']];
+export const ROADS: [string, string][] = [['events', 'lodge'], ['boyd', 'square'], ['square', 'lots'], ['square', 'events'], ['square', 'college'], ['college', 'hills'], ['hills', 'lake'], ['lake', 'kia'], ['college', 'campus'], ['events', 'campus'], ['campus', 'kia']];

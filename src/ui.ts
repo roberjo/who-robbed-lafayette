@@ -144,6 +144,7 @@ export function controls(ui: UI, act: () => void, toggleJournal: () => void, tog
     if (DIR[e.code]) { e.preventDefault(); if (ui.talking && !e.repeat) ui.moveChoice(DIR[e.code][0] + DIR[e.code][1]); held.add(e.code); sync(); return; }
     const onButton = document.activeElement instanceof HTMLButtonElement && !ui.talking;
     if (['Enter', 'Space', 'KeyE', 'KeyZ'].includes(e.code)) {
+      if (ui.modal?.id === 'play' && (document.activeElement as HTMLElement | null)?.dataset.do !== 'close') { e.preventDefault(); if (!e.repeat) act(); return; }
       if (onButton && e.code !== 'KeyE' && e.code !== 'KeyZ') return; // let the focused button have it
       e.preventDefault(); if (!e.repeat) act();
     } else if (e.repeat) return;

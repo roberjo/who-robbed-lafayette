@@ -13,7 +13,7 @@ canvas { display: block; image-rendering: pixelated; }
 
 #hud { position: absolute; inset: 0 0 auto; display: none; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 10px; pointer-events: none; }
 .playing #hud { display: flex; }
-#quest { background: var(--ink); border: 3px solid var(--paper); padding: 6px 12px 8px; max-width: 480px; line-height: 1.2; }
+#quest { background: var(--ink); border: 3px solid var(--paper); padding: 6px 12px 8px; max-width: 580px; line-height: 1.2; }
 #slots { display: flex; gap: 6px; margin-top: 6px; }
 #slots i { width: 22px; height: 10px; background: #55455a; }
 #slots i.got { background: var(--gold); }
@@ -148,3 +148,7 @@ a.go { display: inline-flex; align-items: center; text-decoration: none; } a.go:
   .outbreak #acts :is(#act, #punch) { width: 74px; height: 74px; font-size: 25px; }
 }
 @media (pointer: coarse) and (orientation: landscape) { #punch { opacity: .88; pointer-events: auto; } }
+
+/* Golf, bowling and the arcade */
+#play-view { display: block; width: min(100%, 78vh); margin: 8px auto; border: 4px solid var(--ink); cursor: pointer; touch-action: none; } #play-help { min-height: 2.4em; text-align: center; } #play-go { min-width: 130px; touch-action: none; }
+@media (max-height: 460px) { #play-view { width: min(100%, 72vh); } #play .card { padding-block: 8px; } #play-help { min-height: 1.2em; } }

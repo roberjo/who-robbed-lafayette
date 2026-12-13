@@ -17,7 +17,7 @@ Built with Phaser, TypeScript and Vite. There are no image or sound files: the a
     npm install
     npm run dev      # play at the address it prints (phones on the same Wi-Fi work too)
     npm run test:quick   # under two minutes: every spot is reachable, every quest and both endings finish
-    npm test         # the quick check, then the whole game in several Chrome windows at once (about 5 minutes)
+    npm test         # the quick check, then the whole game in several Chrome windows at once (about 7 minutes)
     npm run build    # one self-contained file: dist/index.html
 
 | File | What's in it |
@@ -28,6 +28,9 @@ Built with Phaser, TypeScript and Vite. There are no image or sound files: the a
 | `src/zombies.ts` | How zombies spawn, chase and get bonked |
 | `src/share.ts` | The picture you can share, drawn on the player's own device |
 | `src/places.ts` | What's inside each building |
+| `src/lodge.ts`, `src/lodge-art.ts` | The water park resort: its rooms, slides, zipline, people and quest |
+| `src/games.ts` | Mini golf, mini bowling and the three arcade games, all played with one button |
+| `src/trees.ts` | The sixteen Christmas trees around the square, each from a different local group |
 | `src/world.ts` | The areas, how they connect, and the county map |
 | `src/secrets.ts` | Hidden things, when they open and what they give you (spoilers!) |
 | `src/dens.ts` | The secret rooms |

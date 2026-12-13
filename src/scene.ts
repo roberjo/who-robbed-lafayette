@@ -10,6 +10,9 @@ import { ALL, DEN_TALK, EARL_MAP, LOCKED, SECRETS, bobbins, opened, secretCount,
 import { ENDINGS, FINALE, QUESTS, SIDE, active, gossip, questJournal, questsDone, shift, stepOf, type Quest } from './quests';
 import { AGAIN, AIR, BARRED, BREAK, CARD, CURED, LOST, MILESTONES, OUTBREAK, POUR, REVEAL, SIGNS, STAND, SURVIVORS, THANKS } from './outbreak';
 import { Horde } from './zombies';
+import { RIDES, curve, lodgeRoom, lodgeTalk, wayTo, type LodgeHost, type Ride } from './lodge';
+import { Arcade } from './games';
+import { TREES, drawTree, treeTalk } from './trees';
 import { fillShare, type Brag } from './share';
 import { Hazards } from './hazards';
 import * as sfx from './sound';
@@ -38,7 +41,10 @@ export class World extends Phaser.Scene {
   sky: Sky = 'clear'; private skyLeft = 120; private skyAmt = 0;
   spots: Spot[] = []; near: Spot | null = null; night = false;
   holidays: Holiday[] = [];
-  hazards!: Hazards; horde!: Horde;
+  hazards!: Hazards; horde!: Horde; arcade!: Arcade;
+  /** Whooshing down a slide or along the zipline. Nothing else can happen meanwhile. */
+  ride?: { ride: Ride; path: { x: number; y: number }[]; climb: number; i: number; raft: Img };
+  private after?: () => void;              // what a conversation sets off once it's over
   stand = 0;                               // seconds left to hold the fountain
   private swungAt = 0; private fist!: Img;
   /** True from the moment something goes “tink” until the cure. */
@@ -103,6 +109,7 @@ export class World extends Phaser.Scene {
     const share = (won: boolean) => { this.ui.close(); void fillShare(this.brag(won), t => this.ui.toast(t)); this.ui.open('share'); };
     $('end-share').onclick = () => share(this.ui.lastCard === CURED.title); $('pack-share').onclick = () => share(false);
 
+    this.arcade = new Arcade(n => { const all = this.quests.tickets = (this.quests.tickets ?? 0) + n; this.save(); return all; });
     const { ui } = this;
     ui.playerLow = () => (this.p.y - this.cameras.main.scrollY) / this.cameras.main.height > .62;
     ui.onFlag = f => { if (this.flags[f]) return; this.flags[f] = true; if (f !== 'met') sfx.jingle(); this.refresh(); this.save(); };
@@ -133,7 +140,7 @@ export class World extends Phaser.Scene {
     const before = new Set(this.textures.getTextureKeys());
     this.holidays = holidaysOn(today());
     this.sky = roll(today(), this.clock / 60); this.skyAmt = 1; this.skyLeft = 150;
-    makeArt(this.textures, [...Object.keys(PLACES), 'pieguy', 'sound', 'fan', 'randy', 'captain', 'stargazer', 'guard', 'professor', 'frisbee', 'gardener', 'volley', 'tennis', 'soccer', 'coach', ...Array.from({ length: 6 }, (_, i) => 'crowd' + i), ...HOLIDAYS.map(h => 'h-' + h.id)], seasonOf(today()), this.holidays);
+    makeArt(this.textures, [...Object.keys(PLACES), ...'paige milo dad teen valet poolguard guard nana snack prizes kid starter putter lanes bowler buffet grill sweets family gifts swim candy house laundry pumps chef break wolfy'.split(' ').map(k => 'gw-' + k), 'pieguy', 'sound', 'fan', 'randy', 'captain', 'stargazer', 'guard', 'professor', 'frisbee', 'gardener', 'volley', 'tennis', 'soccer', 'coach', ...Array.from({ length: 6 }, (_, i) => 'crowd' + i), ...HOLIDAYS.map(h => 'h-' + h.id)], seasonOf(today()), this.holidays);
     const pig = this.textures.get('spark'); if (pig) pig.setFilter(Phaser.Textures.FilterMode.NEAREST);
     this.textures.addCanvas('rim', rim()); this.textures.addCanvas('steps', steps());
     this.artKeys = this.textures.getTextureKeys().filter(k => !before.has(k));
@@ -161,7 +168,7 @@ export class World extends Phaser.Scene {
   private keep<O extends Phaser.GameObjects.GameObject>(o: O) { this.objs.push(o); return o; }
   private put(key: string, x: number, y: number) { return this.keep(this.add.image(x, y, key).setOrigin(.5, 1).setDepth(y)); }
   private unload() {
-    this.hazards.clear(); this.horde.clear(); if (this.stand) this.stopStand(); this.objs.forEach(o => o.destroy());
+    this.hazards.clear(); this.horde.clear(); if (this.stand) this.stopStand(); this.ride = undefined; this.objs.forEach(o => o.destroy());
     this.objs = []; this.folk = []; this.drops = []; this.birds = []; this.flies = []; this.bursts = []; this.units = []; this.kids = []; this.clues = {}; this.glows = []; this.near = null; this.tintWater = undefined; this.loot = []; this.lootIn = 1.5; this.balls = []; this.twinkles = []; this.chests = {}; this.marks = [];
   }
   travel(to: { zone: string; x: number; y: number }) {
@@ -174,6 +181,7 @@ export class World extends Phaser.Scene {
     for (const q of z.props) { const img = this.put(q.key, q.x, q.y); if (sick && q.key !== 'lamp') img.setTint(/^tree/.test(q.key) ? 0xa08c64 : /^(car|flowers)/.test(q.key) ? 0x8c8a74 : 0xc4c4a4); if (q.key === 'bleachers') img.setDepth(q.y - q.solid![1]); } // sort bleachers by their back edge, so fans sit on them
     for (const r of z.ramps) this.keep(this.add.image(r.water.x * .35 + r.spot.x * .65, r.water.y * .35 + r.spot.y * .65 + (r.water.x === r.spot.x ? 0 : 22), 'kayak').setDepth(-3));
     for (const f of z.folk) this.person(f);
+    if (z.over) this.keep(this.add.image(0, 0, this.art('over-' + z.id, z.over)).setOrigin(0).setDepth(9300));
     if (sick) this.wreck();
     this.balls = (sick ? [] : z.rallies).map(b => ({ ...b, img: this.put(b.key, b.a.x, b.a.y) }));
     if (!z.inside && !this.seen.includes('at:' + z.id)) this.seen.push('at:' + z.id);
@@ -236,7 +244,11 @@ export class World extends Phaser.Scene {
     }
     const at = { square: [[216, 189], [276, 189], [330, 189], [438, 189], [492, 189], [552, 189], [216, 462], [276, 462], [330, 462], [438, 462], [492, 462], [552, 462], [185, 250], [185, 390], [584, 250], [584, 390]],
       events: [[220, 232], [304, 232], [498, 232], [590, 232], [320, 396], [450, 396]], boyd: [[200, 250], [570, 250], [340, 340], [430, 340]], college: [[300, 236], [540, 236], [700, 236], [620, 400], [460, 400], [880, 400]], hills: [[340, 222], [520, 222], [560, 516], [720, 516]], campus: [[590, 404], [740, 404], [790, 404], [840, 404], [910, 404]], lake: [[680, 176], [760, 176], [630, 300], [800, 260]], kia: [[300, 262], [360, 262], [540, 262], [600, 262]], lots: [[110, 236], [250, 236], [400, 236], [560, 236]] }[z.id] ?? [];
-    at.forEach(([x, y], i) => { const h = hs[i % hs.length]; this.put(h.display, x, y); if (h.lights) this.glows.push({ x, y: y - 14, r: 34, color: (['gold', 'pink', 'cool'] as const)[i % 3] }); });
+    const others = hs.filter(h => h.id !== 'christmas'), grove = z.id === 'square' && others.length < hs.length;
+    if (grove) { // sixteen trees, sixteen committees; anything else being celebrated gets a place by the path
+      at.forEach(([x, y], i) => { const t = TREES[i]; this.put(this.art('xtree-' + t.id, () => drawTree(t.id)), x, y); this.spots.push({ id: 'tree:' + i, x, y: y + 2, r: 18, lift: 54 }); this.glows.push({ x, y: y - 18, r: 38, color: (['gold', 'pink', 'cool'] as const)[i % 3] }); });
+      others.slice(0, 2).forEach((h, i) => { this.put(h.display, 356 + i * 56, 204); if (h.lights) this.glows.push({ x: 356 + i * 56, y: 190, r: 34, color: 'gold' }); });
+    } else at.forEach(([x, y], i) => { const h = hs[i % hs.length]; this.put(h.display, x, y); if (h.lights) this.glows.push({ x, y: y - 14, r: 34, color: (['gold', 'pink', 'cool'] as const)[i % 3] }); });
     if (z.id === 'lots' && !this.outbreak && hs.some(h => h.kids)) {
       [[236, 100], [290, 100], [344, 100], [236, 390], [290, 390], [344, 390]].forEach(([x, y], i) => { this.put('trunk', x, y); this.glows.push({ x, y: y - 14, r: 40, color: i % 2 ? 'pink' : 'gold' }); this.person({ id: 'trick-' + (i + 1), look: 'kid' + i % 4, x: x + 8, y: y + 24, dir: 0, when: 'night' }); });
     }
@@ -248,7 +260,7 @@ export class World extends Phaser.Scene {
     }
   }
   private refresh() {
-    const f = this.flags; document.body.classList.toggle('has-map', !!this.pack.gear.map);
+    const f = this.flags; document.body.classList.toggle('has-map', !!this.pack.gear.map); $('slots').hidden = !!f.done;
     const last = stepOf(FINALE, this.quests);
     const bug = this.outbreak && stepOf(OUTBREAK, this.quests);
     this.ui.hud(bug ? this.revealed ? bug.hint : 'You’re healthy as a horse! Step outside and get some fresh air' : f.vault && last ? last.hint : objective(f), { ticket: !!f.ticket, cap: !!f.cap, bulletin: !!f.bulletin });
@@ -304,14 +316,15 @@ export class World extends Phaser.Scene {
   }
   /** Started, unfinished, and not waiting for the zombies to clear out. */
   private live(q: Quest) { return active(q, this.quests, this.flags) && (!this.outbreak || q === OUTBREAK && this.revealed); }
-  private keyFor(id: string) { return !this.zone.id.startsWith('in:') ? id : id === 'keeper' ? this.zone.id : `${id}@${this.zone.id.slice(3)}`; }
+  private keyFor(id: string) { return !this.zone.id.startsWith('in:') || id.startsWith('gw-') ? id : id === 'keeper' ? this.zone.id : `${id}@${this.zone.id.slice(3)}`; }
   /** Gold marks over whoever comes next, for quests you've already started. */
   private markQuests() {
     this.marks.forEach(m => m.img.destroy()); this.marks = []; this.spots = this.spots.filter(q => !q.id.startsWith('q:'));
     const z = this.zone, add = (key: string, x: number, y: number) => this.marks.push({ key, x, y, img: this.keep(this.add.image(x, y, 'mark').setOrigin(.5, 1).setDepth(9700)) });
     for (const q of QUESTS) {
       if (!this.live(q)) continue;
-      const t = stepOf(q, this.quests)!, b = t.at.startsWith('in:') ? t.at.slice(3) : t.at.split('@')[1];
+      const t = stepOf(q, this.quests)!, room = lodgeRoom(t.at), b = room ? 'lodge' : t.at.startsWith('in:') ? t.at.slice(3) : t.at.split('@')[1];
+      if (room && room !== z.id && (z.id === 'in:lodge' || z.id.startsWith('lodge:'))) { const to = wayTo(z.id, room), e = z.exits.find(e => e.to === to); if (e) add(t.at, e.box[0] + e.box[2] / 2, Math.min(e.box[1] + 12, z.h - 26)); continue; }
       if (t.pickup) { if (t.pickup.zone !== z.id) continue; const { x, y, sprite } = t.pickup, img = this.put(sprite, x, y); if (sprite === 'goose') img.setFrame(0); this.spots.push({ id: t.at, x, y, r: 22, lift: 24 }); add(t.at, x, y - 26); this.questImg?.destroy(); this.questImg = img; continue; }
       const door = z.buildings.find(q => q.id === b); if (door) { const d = doorOf(door); add(t.at, d.x, d.y - 34); continue; }
       const spot = this.spots.find(s => this.keyFor(s.id) === t.at); if (spot) add(t.at, spot.x, spot.y - spot.lift - 6);
@@ -341,7 +354,7 @@ export class World extends Phaser.Scene {
     });
   }
   punch() {
-    const { ui } = this; if (ui.busy || this.switching || this.boat || this.time.now < this.swungAt) return;
+    const { ui } = this; if (ui.busy || this.switching || this.boat || this.ride || this.time.now < this.swungAt) return;
     const bar = !!this.pack.gear.crowbar, p = this.p, [ax, ay] = [[0, 1], [0, -1], [p.flip ? -1 : 1, 0]][p.dir], far = bar ? 17 : 12;
     this.swungAt = this.time.now + (bar ? 420 : 300); sfx.whoosh();
     this.fist.setTexture(bar ? 'swingbar' : 'fist').setPosition(Math.round(p.x + ax * far), Math.round(p.y - 9 + ay * far)).setDepth(p.y + (p.dir === 1 ? -.2 : 30)).setAngle(bar ? [90, -90, ax < 0 ? 180 : 0][p.dir] : 0).setVisible(true);
@@ -376,6 +389,43 @@ export class World extends Phaser.Scene {
       { label: 'Work a shift', then: shift(day, this.quests.truck ?? 0, cut => { this.pack.cash += cut; this.quests.truck = Math.max(this.quests.truck ?? 0, cut, 1); this.clock = (this.clock + 180) % 1440; sfx.jingle(); this.hud(true); this.save(); }) }] }];
   }
 
+  // ---------- The lodge ----------
+  private lodgeHost(): LodgeHost {
+    const self = this, k = this.pack;
+    return {
+      get tickets() { return self.quests.tickets ?? 0; }, band: (this.quests.lodge ?? 0) > 0, has: id => !!k.gear[id], howl: () => sfx.howl(),
+      ride: id => { this.after = () => this.startRide(id); }, play: game => { this.after = () => { this.ui.open('play'); this.arcade.start(game); }; },
+      prize: (id, cost) => {
+        if ((this.quests.tickets ?? 0) < cost) return `That one’s ${cost}. You’ve got ${this.quests.tickets ?? 0}. You’re closer than you think!`;
+        this.quests.tickets -= cost; if (id === 'plush' || id === 'shades') k.gear[id] = true; else if (id === 'candy') k.items.candy += 6; else if (id === 'bandage') k.items.bandage++;
+        sfx.jingle(); this.save();
+        return { plush: 'The big one! Marcus rings a bell and hands him over. He climbs right up on your shoulder.', shades: 'You put them on indoors. Marcus gasps. “Who IS that?”', candy: 'Six pieces, in a bag with a wolf on it.', bandage: 'It has a wolf on it. It heals faster that way. That’s science.', ring: 'A plastic spider ring. You’re thirty-something years old and you’ve never owned anything finer.' }[id];
+      },
+    };
+  }
+  private startRide(id: string) {
+    const ride = RIDES[id], climb = ride.up ?? [], path = [...curve(climb, 20), ...curve(ride.path, 30)];
+    this.ride = { ride, path, climb: climb.length ? curve(climb, 20).length : 0, i: 0, raft: this.keep(this.add.image(0, 0, ride.raft).setOrigin(.5, 1).setDepth(9399).setVisible(false)) };
+    if (still.matches) this.ride.i = path.length - 2; // straight to the splash
+  }
+  private glide(dt: number) {
+    const q = this.ride!, p = this.p, was = q.i; let left = dt * (q.i < q.climb ? 90 : q.ride.speed);
+    while (left > 0 && q.i < q.path.length - 1) {
+      const to = q.path[q.i + 1], d = Math.hypot(to.x - p.x, to.y - p.y); if (d <= left) { p.x = to.x; p.y = to.y; q.i++; left -= d; }
+      else { p.x += (to.x - p.x) / d * left; p.y += (to.y - p.y) / d * left; left = 0; }
+    }
+    const up = q.i < q.climb, next = q.path[Math.min(q.path.length - 1, q.i + 2)]; p.dir = up ? 1 : 2; if (!up && Math.abs(next.x - p.x) > 1) p.flip = next.x < p.x;
+    if (was < q.climb && !up) { sfx.whoosh(); this.ui.toast(q.ride.shout); }
+    q.raft.setVisible(!up).setPosition(Math.round(p.x), Math.round(p.y) + (q.ride.raft === 'raft' ? 6 : -10));
+    this.walk = up ? this.walk + dt * 8 : 0;
+    if (q.i < q.path.length - 1) return;
+    q.raft.destroy(); this.ride = undefined; p.dir = 0; p.flip = false;
+    if (this.zone.water(p.x, p.y - 2)) { sfx.splash(); for (let i = 0; i < 14; i++) { const a = i / 14 * 6.28; this.bursts.push({ img: this.keep(this.add.image(p.x, p.y, 'spark').setDepth(9650).setTint(0x9fe6f7)), x: p.x, y: p.y - 4, vx: Math.cos(a) * 60, vy: Math.sin(a) * 34 - 30, t: .9 }); } }
+    else sfx.jingle();
+    const key = 'ride:' + Object.keys(RIDES).find(k => RIDES[k] === q.ride); if (!this.seen.includes(key)) this.seen.push(key);
+    this.ui.toast(q.ride.done); if (this.mend(1)) this.hud(true); this.save();
+  }
+
   // ---------- Secrets ----------
   private secret(q: Secret) {
     const first = !opened(this.seen, q.id), go = () => { if (q.room) { this.p.dir = q.room.zone === 'den:tunnel' ? 2 : 1; this.p.flip = false; this.go(q.room.zone, q.room); } };
@@ -399,8 +449,8 @@ export class World extends Phaser.Scene {
   private act() {
     const { ui } = this;
     if (ui.talking) return ui.advance();
-    if (ui.modal) { if (ui.modal.id !== 'title') ui.close(); return; }
-    if (ui.busy || this.switching) return;
+    if (ui.modal) { if (ui.modal.id === 'play') this.arcade.press(); else if (ui.modal.id !== 'title') ui.close(); return; }
+    if (ui.busy || this.switching || this.ride) return;
     if (!this.outbreak && this.hazards.shoo()) return;
     if (!this.near) return;
     const { id } = this.near, inside = this.zone.inside ? this.zone.id.slice(3) : '';
@@ -413,6 +463,8 @@ export class World extends Phaser.Scene {
     const sick = this.outbreak && this.revealed;
     let pages: Page[];
     if (step) pages = short ? step.lack! : step.say(this.night);
+    else if (id.startsWith('tree:')) pages = treeTalk(+id.slice(5), this.quests.ribbon ?? 0, () => { this.quests.ribbon = +id.slice(5) + 1; sfx.jingle(); this.save(); });
+    else if (id.startsWith('gw-')) pages = sick && SURVIVORS[id] || lodgeTalk(id, this.lodgeHost())!;
     else if (id in ITEMS) pages = ITEMS[id as keyof typeof ITEMS](this.flags);
     else if (id === 'keeper') pages = PLACES[inside].talk(this.flags);
     else if (id.startsWith('thing')) pages = [{ text: PLACES[inside].things[+id[5]] }];
@@ -437,6 +489,7 @@ export class World extends Phaser.Scene {
     const before = { ...this.flags };
     ui.say(pages, () => {
       if (npc?.img.active) npc.img.setFrame(npc.f.dir * 3).setFlipX(!!npc.f.flip);
+      const then = this.after; this.after = undefined; then?.();
       this.markQuests(); if (this.note) { ui.toast(this.note); this.note = ''; }
       for (const [k, card] of Object.entries(CARDS)) if (this.flags[k as Flag] && !before[k as Flag]) ui.card(card.title, card.text);
       for (const k of ['home', 'around'] as const) if (this.flags[k] && !before[k]) { const e = ENDINGS[k]!; ui.card(e.title, [...e.text, `Side quests: ${questsDone(this.quests)} of ${SIDE.length}. Secrets: ${secretCount(this.seen)} of ${SECRETS.length}. The town’s still open.`], true); }
@@ -602,6 +655,8 @@ export class World extends Phaser.Scene {
   private outfit() {
     const g = this.pack.gear, wet = this.sky === 'rain' || this.sky === 'storm', out = !this.zone.inside, lit = this.night && out;
     const o: Outfit = { top: g.raincoat && (wet || !g.coat) ? 'raincoat' : g.coat ? 'coat' : undefined, hood: !!g.raincoat && wet && out, waders: !!g.waders, skates: !!g.skates, hat: !!g.hat, crest: !!g.crest, whistle: !!g.whistle, crowbar: !!g.crowbar, light: lit ? g.lantern ? 'lantern' : g.flashlight && this.pack.charge > 0 ? 'flashlight' : undefined : undefined };
+    Object.assign(o, { ears: !!g.ears, plush: !!g.plush, shades: !!g.shades });
+    if (this.zone.id === 'lodge:park' || this.zone.id === 'lodge' && this.wet) { for (const k of ['top', 'hood', 'waders', 'skates', 'crowbar', 'whistle', 'crest', 'plush'] as const) delete o[k]; o.swim = true; o.fins = !!g.fins; } // the water park lends you a suit
     const on = Object.entries(o).filter(([, v]) => v).map(([k, v]) => k + (v === true ? '' : v)); if (!on.length) return 'hero';
     const key = 'hero:' + on.join('+');
     if (!this.textures.exists(key)) { this.art(key, () => wearing(o)); for (let i = 0; i < 9; i++) this.textures.get(key).add(i, 0, i * 16, 0, 16, 24); }
@@ -635,31 +690,38 @@ export class World extends Phaser.Scene {
   // ---------- Every frame ----------
   update(time: number, ms: number) {
     const dt = Math.min(ms, 50) / 1000, p = this.p, z = this.zone;
-    const paused = this.ui.busy || this.switching;
+    if (this.ride && !this.ui.busy) this.glide(dt);
+    const paused = this.ui.busy || this.switching || !!this.ride;
     if (z.id === 'in:whosepie' && !paused && time > this.bark) {
       this.bark = time + 5000; const q = this.folk.find(q => q.f.id === 'pieguy'), dx = p.x - (q?.f.x ?? 0), dy = p.y - (q?.f.y ?? 0), side = Math.abs(dx) > Math.abs(dy);
       q?.img.setFrame((side ? 2 : dy < 0 ? 1 : 0) * 3).setFlipX(side && dx < 0); sfx.alarm(); this.ui.toast(PIE_BARKS[this.pies++ % PIE_BARKS.length]);
     }
     let mx = paused ? 0 : move.x, my = paused ? 0 : move.y;
     if (this.tipsy > 0 && (mx || my) && !still.matches) { const w = Math.sin(time / 420) * .45; [mx, my] = mx && my ? [mx, my] : mx ? [mx, w] : [w, my]; }
-    const wet = !this.boat && z.water(p.x, p.y - 2);
+    const wet = !this.boat && !this.ride && z.water(p.x, p.y - 2);
     if (wet !== this.wet) { this.wet = wet; sfx.splash(); }
-    if (mx || my) this.stepPlayer(mx, my, (this.boat ? PADDLE * (this.pack.gear.hat ? 1.5 : 1) : wet && !this.pack.gear.waders ? WADE : this.pack.belly <= 0 ? SPEED * .75 : this.pack.gear.skates ? SPEED * 1.35 : SPEED) * dt / Math.hypot(mx, my), dt);
-    else this.walk = 0;
+    if (mx || my) this.stepPlayer(mx, my, (this.boat ? PADDLE * (this.pack.gear.hat ? 1.5 : 1) : wet && !this.pack.gear.waders && !this.pack.gear.fins ? WADE : this.pack.belly <= 0 ? SPEED * .75 : this.pack.gear.skates ? SPEED * 1.35 : SPEED) * dt / Math.hypot(mx, my), dt);
+    else if (!this.ride) this.walk = 0;
+    if (wet && !paused && z.flow) { const [fx, fy] = z.flow(p.x, p.y); if (this.free(p.x + fx * dt, p.y)) p.x += fx * dt; if (this.free(p.x, p.y + fy * dt)) p.y += fy * dt; }
     if ((mx || my) && time > this.saveAt) { this.saveAt = time + 2000; this.save(); }
     this.safe = Math.max(0, this.safe - (paused ? 0 : dt));
     const step = this.walk ? [1, 0, 2, 0][(this.walk | 0) % 4] : 0, hx = Math.round(p.x), hy = Math.round(p.y);
     const look = this.outfit(); if (this.hero.texture.key !== look) this.hero.setTexture(look);
     this.hero.setPosition(hx, hy + (this.boat ? 2 : wet ? 5 : 0)).setDepth(p.y).setFrame(p.dir * 3 + (this.boat ? 0 : step)).setFlipX(p.flip).setAlpha(this.safe && !still.matches && (time / 90 | 0) % 2 ? .35 : 1);
     if (wet || this.boat) this.hero.setCrop(0, 0, 16, 18); else this.hero.setCrop();
-    this.shade.setPosition(hx, hy - 1).setVisible(!wet && !this.boat);
+    if (this.ride) this.hero.setDepth(9400);
+    this.shade.setPosition(hx, hy - 1).setVisible(!wet && !this.boat && !this.ride);
     this.ripple.setPosition(hx, hy - 1).setDepth(p.y + .1).setVisible(wet).setScale(1 + Math.sin(time / 180) * .12, 1);
     this.kayak.setPosition(hx, hy - 2).setDepth(p.y - .1).setVisible(this.boat);
     this.paddle.setPosition(hx, hy - 8).setDepth(p.y + .2).setVisible(this.boat).setAngle(this.walk ? Math.sin(this.walk * 1.2) * 24 : 8);
 
     if (!paused) {
       this.tick(dt);
-      for (const e of z.exits) if (!this.boat && p.x > e.box[0] && p.x < e.box[0] + e.box[2] && p.y > e.box[1] && p.y < e.box[1] + e.box[3]) return this.go(e.to, e.at, () => { if (z.inside) p.dir = 0; });
+      for (const e of z.exits) if (!this.boat && p.x > e.box[0] && p.x < e.box[0] + e.box[2] && p.y > e.box[1] && p.y < e.box[1] + e.box[3]) {
+        if (e.lock && (this.quests[e.lock.quest] ?? 0) < e.lock.step) { p.y = e.box[1] + e.box[3] + 8; p.dir = 1; sfx.select(); return this.ui.say(e.lock.say); }
+        if (!getZone(e.to)!.inside || z.exits[0] === e) return this.go(e.to, e.at, () => { if (z.inside) p.dir = 0; });
+        return this.go(e.to, e.at);
+      }
       if (my < 0) for (const b of z.buildings) { const d = doorOf(b); if (Math.abs(p.x - d.x) < 8 && p.y > d.y && p.y < d.y + 7) return this.enter(b.id); }
       if (!this.outbreak) this.hazards.update(dt, this.sky === 'storm');
       else if (!z.inside && this.hazards.on) {

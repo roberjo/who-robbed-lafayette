@@ -6,7 +6,7 @@ const b = await chromium.launch({ channel: 'chrome' }); const p = await (await b
 await p.goto(site); await p.waitForTimeout(1200); await p.click('#start'); await p.evaluate(() => { for (const id of ['hud', 'dialog', 'toast']) document.getElementById(id).style.display = 'none'; });
 const out = await p.evaluate(() => {
   const s = window.game.scene.getScene('world'), bad = []; s.hazards.on = false; s.clock = 13 * 60; s.sky = 'clear'; s.skyLeft = 1e9; s.inCar = () => false;
-  const zones = ['square', 'boyd', 'events', 'college', 'hills', 'campus', 'lake', 'kia', 'lots', 'den:cellar', 'den:study', 'den:works', 'den:trap', 'den:tunnel', 'den:vault']; let i = 0;
+  const zones = ['square', 'boyd', 'events', 'college', 'hills', 'campus', 'lake', 'kia', 'lots', 'lodge', ...['park', 'arcade', 'golf', 'bowl', 'dining', 'shops', 'hall', 'den', 'camp', 'cabin', 'staff'].map(r => 'lodge:' + r), 'den:cellar', 'den:study', 'den:works', 'den:trap', 'den:tunnel', 'den:vault']; let i = 0;
   while (i < zones.length) { const z = zones[i++]; s.travel({ zone: z, x: -50, y: -50 }); s.night = true;
     const G = 4, seen = new Set(), q = [[Math.round(s.p.x / G), Math.round(s.p.y / G)]]; seen.add(q[0].join());
     if (!s.free(s.p.x, s.p.y)) bad.push(z + ': start blocked');

@@ -133,6 +133,8 @@ export const PLACES: Record<string, Place> = {
         { who: 'Andre, Catering Captain', text: 'They gave it to some captain as a trophy. “Best Boat.” He cried.' },
         { who: 'Andre, Catering Captain', text: 'You’ll find him out on West Point Lake. West of town, past the college and past Hills & Dales. He’s got an island, or thinks he does.', set: 'delavant' }],
     things: ['Table nine. There’s a ring in the tablecloth the exact size of a stolen item.', 'An ice sculpture of Lafayette. Its hand is also empty, but that may be the heat.'] },
+  lodge: place('hall', 'Great Wolf Lodge. A lobby the size of a forest, with a fire, a bronze wolf and about two hundred people in matching ears. Somewhere, water is roaring.', 'Paige, Front Desk',
+    ['Welcome back to the pack! Water park’s straight ahead, food’s to the right, and the arcade has a claw that’s honest.', 'Howl if you need anything. I mean that. It’s how the phones work here.'], '', ''),
   barn: place('hall', 'The Wedding Barn. No cow has ever been inside. A cow could not afford it.', 'Kaylee, Barn Coordinator',
     ['Every wedding here is completely unique!', '*There are forty identical mason jars behind her.', 'We have the jars, the lanterns AND the other jars.'],
     'A chalkboard: “Pick a seat, not a side.” Someone has picked a side.', 'A wagon wheel. It has never been near a wagon.'),

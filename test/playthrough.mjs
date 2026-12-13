@@ -94,6 +94,16 @@ async function player(name, errors, log) {
   return { page, talk, get, go, flags, settle, visit, closeCard, inside, exit, hearts, doors, to, console };
 }
 
+/** Moves that only the lodge needs. */
+const lodgers = ({ page, get, go, settle, visit, hearts, console }) => {
+  const choose = async want => { for (let i = 0; i < 60 && await page.isVisible('#dialog'); i++) { const b = page.locator('#choices button', { hasText: want }); if (await b.count()) { await b.first().click(); await page.waitForTimeout(30); } else await page.keyboard.press('Space'); await page.waitForTimeout(25); } await page.waitForTimeout(150); };
+  const poke = async id => { await go(id); for (let i = 0; i < 40 && await get('s.near?.id') !== id; i++) await page.waitForTimeout(50); if (await get('s.near?.id') !== id) fail('next to ' + id); await page.keyboard.press('Space'); await page.waitForTimeout(80); };
+  const door = async to => { const e = await get(`s.zone.exits.find(e => e.to === '${to}').box`), up = e[1] < 60; await go({ x: e[0] + e[2] / 2, y: up ? 62 : e[1] + 3, r: 8 }); const k = up ? 'ArrowUp' : 'ArrowDown'; if (await get('s.zone.id') !== to) { await page.keyboard.down(k); await page.waitForTimeout(350); await page.keyboard.up(k); } };
+  const all = async shot => { await page.waitForTimeout(1300); await snap(page, shot); for (const id of await get("s.spots.filter(q => q.id.startsWith('gw-') && s.present(q) && !/kudzu|gentle|long|howl|claw|skee|starter|lanes|bowl$/.test(q.id)).map(q => q.id)")) await visit(id); };
+  const ride = async (id, spot, zone) => { await get('(s.dignity = 2, 0)'); await poke(spot); await choose('Ride it'); if (!await get('!!s.ride')) fail(id + ' did not start'); await page.waitForTimeout(3600); await snap(page, 'lodge-ride-' + id); await page.keyboard.press('Space'); for (let i = 0; i < 160 && await get('!!s.ride'); i++) await page.waitForTimeout(100); if (await get('!!s.ride') || await get('s.zone.id') !== zone || !await get('s.free(s.p.x, s.p.y)')) fail('landing from ' + id); if (await hearts() !== 3) fail('a ride should cheer you up'); await page.waitForTimeout(150); console.log('ok ride', id); };
+  return { choose, poke, door, all, ride };
+};
+
 const PARTS = {
   // The main story on foot, in three stretches: the square, the walk west, then the lake and back (with the map and a reload)
   async story({ page, get, visit, closeCard, console }) {
@@ -121,7 +131,7 @@ const PARTS = {
     await ramp('ramp2', true); await snap(page, '14-kayak'); await ramp('ramp1', false); await ramp('ramp1', true); await ramp('ramp3', false); console.log('ok all boat ramps');
     await exit('kia', '15-kia'); await visit('guard'); await inside('kia', 'kialead', 'in-kia');
     await exit('campus'); await exit('events'); await exit('square');
-    await page.keyboard.press('m'); await page.waitForTimeout(200); await snap(page, '25-map'); for (const z of await page.$$eval('#places button', b => b.map(q => q.dataset.zone))) { await page.click(`#places [data-zone=${z}]`); if (await page.locator('#legend li').count() !== await page.locator('#plan i:not(.you, .lead)').count() || !await page.locator('#legend li').count()) fail('area map for ' + z); await page.waitForTimeout(100); await snap(page, 'map-' + z); if (await page.isVisible('#ride') !== !['square', 'lots'].includes(z)) fail('ride button for ' + z); await page.click('#unzoom'); }
+    await page.keyboard.press('m'); await page.waitForTimeout(200); await snap(page, '25-map'); for (const z of await page.$$eval('#places button', b => b.map(q => q.dataset.zone))) { await page.click(`#places [data-zone=${z}]`); if (await page.locator('#legend li').count() !== await page.locator('#plan i:not(.you, .lead)').count() || !await page.locator('#legend li').count()) fail('area map for ' + z); await page.waitForTimeout(100); await snap(page, 'map-' + z); if (await page.isVisible('#ride') !== !['square', 'lots', 'lodge'].includes(z)) fail('ride button for ' + z); await page.click('#unzoom'); }
     await page.click('#places [data-zone=lake]'); await page.click('#ride'); await settle('lake'); console.log('ok map travel');
     await get("(s.travel({ zone: 'square', x: 384, y: 452 }), 0)");
 
@@ -205,6 +215,9 @@ const PARTS = {
       if (shots && ['july4', 'halloween', 'christmas', 'stpatrick', 's4-10', 's11-1', 's1-9'].includes(id)) { await snap(page, 'hol-' + id); await get('(s.clock = 22 * 60, s.travel({ zone: "square", x: 430, y: 190 }), 0)'); await page.waitForTimeout(2600); await snap(page, 'hol-' + id + '-night'); }
     }
     console.log('ok every holiday');
+    await page.evaluate(() => { const a = document.getElementById('almanac'); a.value = 'christmas'; a.dispatchEvent(new Event('change')); }); await get("(s.travel({ zone: 'square', x: 384, y: 452 }), s.clock = 13 * 60, 0)");
+    const looks = await page.evaluate(() => { const s = window.game.scene.getScene('world'); return s.spots.filter(q => q.id.startsWith('tree:')).map(q => s.textures.getTextureKeys().filter(k => k.startsWith('xtree-')).map(k => s.textures.get(k).getSourceImage().toDataURL())[+q.id.slice(5)]); });
+    if (looks.length !== 16 || new Set(looks).size !== 16) fail('sixteen different trees, not ' + new Set(looks).size); for (let i = 0; i < 16; i++) await visit('tree:' + i, null, i === 8 ? 'tree-talk' : null); if (await get('s.quests.ribbon') !== 16) fail('tying a ribbon'); console.log('ok sixteen trees');
     await page.evaluate(() => { const a = document.getElementById('almanac'); a.value = 'halloween'; a.dispatchEvent(new Event('change')); });
     await get("(s.clock = 20 * 60, s.treated = [], s.pack.items.candy = 9, s.pack.cash = 0, s.travel({ zone: 'lots', x: 60, y: 200 }), 0)"); await page.waitForTimeout(400);
     for (let i = 1; i <= 6; i++) await visit('trick-' + i, null, i === 2 ? '24-trunk' : null);
@@ -240,6 +253,37 @@ const PARTS = {
     await page.keyboard.press('j'); await page.waitForTimeout(150); await page.click('#pack-share'); await page.waitForTimeout(400); if (!await page.isVisible('#share')) fail('sharing from the backpack'); if (shots) await page.locator('#share-img').evaluate(i => i.src).then(async u => (await import('fs')).writeFileSync(shots + '/share-normal.png', Buffer.from(u.split(',')[1], 'base64'))); await page.keyboard.press('Escape'); await page.waitForTimeout(250); console.log('ok share');
     // Back for more, then calling it off
     await to('in:clinic'); await get("(s.quests.outbreak = 11, s.infect(), s.travel({ zone: 'square', x: 384, y: 452 }), s.reveal(), 0)"); await talk(); await page.keyboard.press('Escape'); await page.waitForTimeout(250); await page.keyboard.press('j'); await page.waitForTimeout(150); await page.locator('#pack button', { hasText: 'Make it stop' }).click(); if (await get('s.outbreak') || await get('s.quests.outbreak') !== 3) fail('calling it off'); console.log('ok call it off');
+  },
+  // Great Wolf Lodge, in three parts: the rides and the pools, the games, and all the other rooms
+  async lodge(player) {
+    const { page, talk, get, go, settle, visit, exit, hearts, console } = player, { choose, door, all, ride } = lodgers(player);
+    await exit('events'); await exit('lodge'); await page.waitForTimeout(1500); await snap(page, 'lodge-outside'); await visit('gw-valet'); await visit('gw-poolguard');
+    await go({ x: 720, y: 480, r: 12 }); await page.waitForTimeout(700); if (!await get('s.wet')) fail('swimming outside'); await snap(page, 'lodge-pool'); await ride('zip', 'gw-zip', 'lodge');
+    await go('lodge'); await page.keyboard.press('Space'); await settle('in:lodge'); await talk();
+    await door('lodge:park'); await page.waitForTimeout(200); if (await get('s.zone.id') !== 'in:lodge' || !await page.isVisible('#dialog')) fail('the water park should want a wristband'); await talk(); await door('lodge:staff'); await page.waitForTimeout(200); if (!await page.isVisible('#dialog')) fail('the staff door should want a badge'); await talk(); console.log('ok locked doors');
+    await visit('keeper', null, 'lodge-checkin'); if (!await get('s.pack.gear.ears && s.quests.lodge === 1')) fail('checking in'); await get('(s.quests.lodge = 6, 0)'); await all('lodge-lobby');
+    await door('lodge:park'); await settle('lodge:park'); if (!/swim/.test(await get('s.hero.texture.key'))) fail('a swimsuit'); await page.waitForTimeout(1200); await snap(page, 'lodge-park');
+    for (const id of ['kudzu', 'gentle', 'long']) await ride(id, 'gw-' + id, 'lodge:park');
+    await get('(s.p.x = 640, s.p.y = 580, 0)'); await page.waitForTimeout(2500); if (Math.hypot(await get('s.p.x') - 640, await get('s.p.y') - 580) < 40) fail('the lazy river does not move'); await snap(page, 'lodge-river'); console.log('ok lazy river'); await all('lodge-park2');
+    await door('lodge'); await settle('lodge'); console.log('ok out to the pool');
+  },
+  async lodgegames(player) {
+    const { page, talk, get, settle, to, console } = player, { choose, poke, door, all } = lodgers(player);
+    await to('in:lodge');
+    // Every game plays through with one button, pays tickets and closes
+    await door('lodge:arcade'); await settle('lodge:arcade'); await all('lodge-arcade');
+    const game = async (id, spot) => { const had = await get('s.quests.tickets ?? 0'); await poke(spot); await choose('Play'); if (!await page.isVisible('#play')) fail(id + ' did not open'); await page.waitForTimeout(500); await snap(page, 'game-' + id); for (let i = 0; i < 400 && !await get('s.arcade.game.done'); i++) { await page.keyboard.press('Space'); await page.waitForTimeout(90 + i * 37 % 160); if (i === 4) await snap(page, 'game-' + id + '-2'); } if (!await get('!!s.arcade.game.done')) fail(id + ' never ended'); await page.waitForTimeout(120); const won = await get('s.quests.tickets') - had; if (!(won > 0 && won < 70)) fail(`${id} paid ${won}`); await snap(page, 'game-' + id + '-end'); await page.keyboard.press('Escape'); await page.waitForTimeout(300); if (await page.isVisible('#play')) fail(id + ' did not close'); console.log('ok game', id, won); };
+    for (const id of ['howl', 'claw', 'skee']) await game(id, 'gw-' + id);
+    await get('(s.quests.tickets = 60, 0)'); await poke('gw-prizes'); await page.waitForTimeout(100); for (let i = 0; i < 30 && !await page.locator('#choices button', { hasText: 'Plush wolf' }).count(); i++) { await page.keyboard.press('Space'); await page.waitForTimeout(30); } await page.locator('#choices button', { hasText: 'Plush wolf' }).click(); await page.waitForTimeout(60); await talk(); if (await get('s.quests.tickets') !== 0 || !await get('s.pack.gear.plush')) fail('the prize counter'); console.log('ok prizes');
+    await door('lodge:golf'); await settle('lodge:golf'); await all('lodge-golf'); await game('golf', 'gw-starter'); await door('lodge:arcade'); await settle('lodge:arcade'); await door('lodge:bowl'); await settle('lodge:bowl'); await all('lodge-bowl'); await game('bowl', 'gw-lanes'); await door('lodge:arcade'); await settle('lodge:arcade'); await door('in:lodge'); await settle('in:lodge');
+  },
+  async lodgerooms(player) {
+    const { page, get, settle, hearts, to, console } = player, { choose, poke, door, all } = lodgers(player);
+    await get('(s.quests.lodge = 6, s.pack.gear.plush = true, 0)'); await to('in:lodge');
+    for (const z of ['dining', 'shops', 'staff']) { await door('lodge:' + z); await settle('lodge:' + z); await all('lodge-' + z); await door('in:lodge'); await settle('in:lodge'); }
+    await door('lodge:hall'); await settle('lodge:hall'); await all('lodge-hall'); for (const z of ['den', 'camp', 'cabin']) { await door('lodge:' + z); await settle('lodge:' + z); await all('lodge-' + z); if (z === 'den') { await get('(s.clock = 22 * 60, s.dignity = 1, 0)'); await poke('gw-bed'); await choose('Sleep'); const c = await get('s.clock'); if (await hearts() !== 3 || c < 300 || c > 600) fail('a good night’s sleep: ' + c); console.log('ok nap'); } await door('lodge:hall'); await settle('lodge:hall'); }
+    await page.keyboard.press('m'); await page.waitForTimeout(150); if (!/you/.test(await page.textContent('#places [data-zone=lodge]'))) fail('the map inside the lodge'); await page.click('#places [data-zone=lodge]'); await page.waitForTimeout(150); await snap(page, 'lodge-map'); await page.keyboard.press('Escape'); await page.waitForTimeout(250);
+    const at = await get('s.zone.id'); await get('(s.save(), 0)'); await page.reload(); await page.waitForSelector('#continue:visible'); await page.click('#continue'); await page.waitForTimeout(500); if (await get('s.zone.id') !== at || !await get('s.pack.gear.plush')) fail('saving inside the lodge'); console.log('ok save');
   },
   async phones({ console }, errors) {
     for (const [name, w, h] of [['phone', 390, 844], ['phone-wide', 844, 390]]) {

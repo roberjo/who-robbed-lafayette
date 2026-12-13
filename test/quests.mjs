@@ -36,9 +36,9 @@ try {
   });
   console.log(`read ${lint.lines} lines; truck pays up to $${lint.max}, and nothing ${Math.round(lint.zero * 100)}% of the time`); if (lint.bad.length) fail(lint.bad.join('\n'));
 
-  const stepAt = id => page.evaluate(async id => { const { QUESTS } = await import('/src/quests.ts'), { whereIs } = await import('/src/world.ts'), s = window.game.scene.getScene('world'), q = QUESTS.find(t => t.id === id), n = s.quests[id] ?? 0, t = q.steps[n]; return t && { n, at: t.at, night: t.night, need: t.need, ...(t.pickup ?? whereIs(t.at)) }; }, id);
+  const stepAt = id => page.evaluate(async id => { const { QUESTS } = await import('/src/quests.ts'), { whereIs } = await import('/src/world.ts'), s = window.game.scene.getScene('world'), q = QUESTS.find(t => t.id === id), n = s.quests[id] ?? 0, t = q.steps[n]; const { lodgeRoom } = await import('/src/lodge.ts'); return t && { n, room: lodgeRoom(t.at), at: t.at, night: t.night, need: t.need, ...(t.pickup ?? whereIs(t.at)) }; }, id);
   const stand = async t => { // next to whoever the step is waiting for
-    const room = t.at.startsWith('in:') ? t.at : t.at.includes('@') ? 'in:' + t.at.split('@')[1] : t.at === 'cushion' ? 'den:vault' : t.zone, id = t.at.startsWith('in:') ? 'keeper' : t.at.split('@')[0];
+    const room = t.room ? t.room : t.at.startsWith('in:') ? t.at : t.at.includes('@') ? 'in:' + t.at.split('@')[1] : t.at === 'cushion' ? 'den:vault' : t.zone, id = t.at.startsWith('in:') ? 'keeper' : t.at.split('@')[0];
     await get(`(s.clock = ${t.night ? 22 : 13} * 60, s.travel({ zone: '${room}', x: -50, y: -50 }), 0)`); await page.waitForTimeout(120); if (await page.isVisible('#dialog')) await talk();
     const ok = await get(`(() => { const q = s.spots.find(q => q.id === '${id}'); if (!q) return 'no spot'; for (let r = 8; r < q.r + 4; r += 3) for (let a = 0; a < 24; a++) { const x = q.x + Math.cos(a / 24 * 6.283) * r, y = q.y + Math.sin(a / 24 * 6.283) * r; if (!s.free(x, y)) continue; const n = s.spots.filter(k => s.present(k) && Math.hypot(k.x - x, k.y - y) < k.r).sort((m, k) => Math.hypot(m.x - x, m.y - y) - Math.hypot(k.x - x, k.y - y))[0]; if (n === q) { s.p.x = x; s.p.y = y; return ''; } } return 'cannot stand by it'; })()`);
     if (ok) fail(`${id} in ${room}: ${ok}`); for (let i = 0; i < 40 && await get('s.near?.id') !== id; i++) await page.waitForTimeout(50); if (await get('s.near?.id') !== id) fail(`next to ${id} but the button targets ${await get('s.near?.id')}`);
@@ -66,7 +66,7 @@ try {
   for (const id of lint.side.filter(q => q !== 'mic')) await play(id);
   await stand(await stepAt('mic')); await page.keyboard.press('Space'); await talk(c => c[0].startsWith('Give') ? 0 : c.findIndex(q => /Which ones|says goodbye|hello/.test(q))); if (await get('s.quests.mic')) fail('bombing should not finish open mic'); await talk();
   await play('mic', c => Math.max(0, c.findIndex(q => /Kmart|driveway|FUNERAL/.test(q))));
-  if (await get('s.pack.cash') !== cash + 165 || !await get('s.pack.gear.hat')) fail('quest rewards: $' + (await get('s.pack.cash') - cash));
+  if (await get('s.pack.cash') !== cash + 185 || !await get('s.pack.gear.hat')) fail('quest rewards: $' + (await get('s.pack.cash') - cash));
 
   await get("(s.flags.vault = true, s.refresh(), s.travel({ zone: 'square', x: 384, y: 452 }), 0)"); if (!/cushion/.test(await page.textContent('#goal'))) fail('the last chapter did not become the goal');
   await play('finale'); if (!await page.isVisible('#end') || !await get('s.flags.home && s.flags.told')) fail('the first ending'); await page.waitForTimeout(300); await snap('end-home');
@@ -78,7 +78,7 @@ try {
   await page.keyboard.press('Space'); await talk(c => { const i = c.findIndex(q => /Work a shift|The square|15 plates|\$7/.test(q)); return Math.max(0, i); });
   if (await get('s.pack.cash') <= c0 || await get('s.clock') < t0 + 179) fail('the food truck shift'); console.log('ok truck, earned', await get('s.pack.cash') - c0);
 
-  await page.keyboard.press('j'); await page.waitForTimeout(200); await snap('q-journal'); if (!/Side quests: 8 of 8/.test(await page.textContent('#entries'))) fail('journal'); await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+  await page.keyboard.press('j'); await page.waitForTimeout(200); await snap('q-journal'); if (!/Side quests: 9 of 9/.test(await page.textContent('#entries'))) fail('journal'); await page.keyboard.press('Escape'); await page.waitForTimeout(200);
   const before = await get('JSON.stringify(s.quests)'); await page.reload(); await page.waitForSelector('#continue:visible'); await page.click('#continue'); await page.waitForTimeout(400); if (await get('JSON.stringify(s.quests)') !== before) fail('quests were not saved');
   if (errors.length) fail('page errors:\n' + errors.join('\n'));
   console.log('PASS');

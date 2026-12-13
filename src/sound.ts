@@ -20,6 +20,7 @@ export const whoosh = () => { tone(300, 0, .07, .03, 'triangle'); tone(180, .05,
 export const bonk = () => { tone(190, 0, .07, .08); tone(95, .05, .14, .08, 'triangle'); };
 export const groan = () => { tone(92, 0, .5, .035, 'sawtooth'); tone(78, .35, .6, .03, 'sawtooth'); };
 export const tink = () => { tone(2100, 0, .12, .05, 'triangle'); tone(2800, .06, .3, .04, 'triangle'); };
+export const howl = () => { [0, .5].forEach(t => { tone(330, t, .18, .05, 'triangle'); tone(440, t + .14, .2, .05, 'triangle'); tone(554, t + .3, .5, .05, 'triangle'); tone(440, t + .75, .4, .03, 'triangle'); }); };
 export const ouch = () => { tone(220, 0, .12, .06, 'sawtooth'); tone(147, .1, .22, .06, 'sawtooth'); };
 export const pop = () => { for (let i = 0; i < 4; i++) tone(120 + Math.random() * 260, i * .04, .12, .025, 'triangle'); };
 let hiss: GainNode | undefined;

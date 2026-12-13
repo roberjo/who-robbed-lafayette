@@ -1,6 +1,7 @@
 // Placeholder pixel art, all drawn in code. Original work: nothing is taken from any other game.
 import type Phaser from 'phaser';
 import type { Holiday, Season } from './season';
+import { LODGE_ART, lodgeFront } from './lodge-art';
 
 export type Ctx = CanvasRenderingContext2D;
 const INK = '#2a1f2d';
@@ -10,9 +11,9 @@ export function canvas(w: number, h: number): [HTMLCanvasElement, Ctx] {
   c.width = w; c.height = h;
   return [c, c.getContext('2d')!];
 }
-const rect = (g: Ctx, c: string, x: number, y: number, w: number, h: number) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+export const rect = (g: Ctx, c: string, x: number, y: number, w: number, h: number) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
 /** Outlined box */
-const box = (g: Ctx, c: string, x: number, y: number, w: number, h: number) => { rect(g, INK, x, y, w, h); rect(g, c, x + 1, y + 1, w - 2, h - 2); };
+export const box = (g: Ctx, c: string, x: number, y: number, w: number, h: number) => { rect(g, INK, x, y, w, h); rect(g, c, x + 1, y + 1, w - 2, h - 2); };
 /** Filled ellipse with hard pixel edges */
 export function ell(g: Ctx, c: string, cx: number, cy: number, rx: number, ry: number, half?: 'bottom') {
   g.fillStyle = c;
@@ -88,11 +89,12 @@ export const PEOPLE: Record<string, Look> = {
 };
 
 // ---------- Buildings ----------
-export interface Building { id: string; col: number; row: number; w: number; h: number; wall: string; trim: string; text: string; sub?: string; awning?: string; kind?: 'church' | 'theater' | 'grand' | 'barn' | 'factory' }
+export interface Building { id: string; col: number; row: number; w: number; h: number; wall: string; trim: string; text: string; sub?: string; awning?: string; kind?: 'church' | 'theater' | 'grand' | 'barn' | 'factory' | 'lodge' }
 export function building(b: Building): HTMLCanvasElement {
   const W = b.w * 16, H = b.h * 16, extra = b.kind === 'church' ? 44 : 0;
   const [c, g] = canvas(W, H + extra);
   g.translate(0, extra);
+  if (b.kind === 'lodge') { lodgeFront(g, W, H, b.text); return c; }
   const roof = 22, lit = '#ffe7a3', glass = '#6fa3b8';
   // Flat roof seen from above, then the facade
   box(g, dark(b.wall, .55), 0, 0, W, roof + 1);
@@ -431,10 +433,10 @@ export function boards(b: Building, words?: string): HTMLCanvasElement {
   return c;
 }
 /** What the player has on. Every piece shows, so finding things changes how you look. */
-export interface Outfit { top?: 'coat' | 'raincoat'; hood?: boolean; waders?: boolean; skates?: boolean; hat?: boolean; crest?: boolean; whistle?: boolean; crowbar?: boolean; light?: 'lantern' | 'flashlight' }
+export interface Outfit { top?: 'coat' | 'raincoat'; hood?: boolean; waders?: boolean; skates?: boolean; hat?: boolean; crest?: boolean; whistle?: boolean; crowbar?: boolean; ears?: boolean; plush?: boolean; shades?: boolean; fins?: boolean; swim?: boolean; light?: 'lantern' | 'flashlight' }
 export function wearing(o: Outfit): HTMLCanvasElement {
   const [c, g] = canvas(16 * 9, 24), L: Look = { ...PEOPLE.hero }, rain = o.top === 'raincoat', yellow = '#f2c53d';
-  if (o.top === 'coat') L.shirt = '#2f8f83'; if (rain) L.shirt = yellow; if (o.waders) L.pants = '#6b7f45'; if (o.hood) L.hair = yellow; if (o.hat) L.hat = '#fffaf0';
+  if (o.top === 'coat') L.shirt = '#2f8f83'; if (rain) L.shirt = yellow; if (o.waders) L.pants = '#6b7f45'; if (o.hood) L.hair = yellow; if (o.hat) L.hat = '#fffaf0'; if (o.swim) { L.shirt = '#2f8fb0'; L.pants = '#ee7b30'; }
   for (let d = 0; d < 3; d++) for (let f = 0; f < 3; f++) {
     const x = (d * 3 + f) * 16, y = f ? 1 : 0, side = d === 2, front = d === 0;
     if (o.crowbar && side) rect(g, INK, x + 2, y + 8, 3, 12);
@@ -449,6 +451,10 @@ export function wearing(o: Outfit): HTMLCanvasElement {
     if (o.crowbar && side) rect(g, '#d0392f', x + 3, y + 9, 1, 10);
     if (o.crowbar && front) { rect(g, INK, x + 1, y + 8, 3, 13); rect(g, '#d0392f', x + 2, y + 9, 1, 11); rect(g, '#d0392f', x + 3, y + 9, 1, 1); }
     if (o.light && d !== 1) { const i = x + (side ? 10 : 12), lamp = o.light === 'lantern'; rect(g, INK, i, y + 15, 4, 5); rect(g, lamp ? '#ffe7a3' : '#9aa7b0', i + 1, y + 16, 2, 3); if (!lamp) rect(g, '#ffe7a3', i + 1, y + 18, 2, 1); }
+    if (o.swim) { if (front) rect(g, '#fffaf0', x + 6, y + 13, 4, 1); if (o.fins) for (const i of side ? [5, 9] : [3, 9]) { rect(g, INK, x + i - 1, 21, 6, 3); rect(g, '#f2c53d', x + i, 22, 4, 1); } }
+    if (o.shades && d !== 1) { rect(g, INK, x + (side ? 8 : 4), y + 8, side ? 5 : 8, 2); rect(g, '#8fbdea', x + (side ? 10 : 5), y + 8, 1, 1); if (front) rect(g, '#8fbdea', x + 9, y + 8, 1, 1); }
+    if (o.ears) for (const i of side ? [5] : [3, 10]) { rect(g, INK, x + i, y, 4, 5); rect(g, '#8d97a5', x + i + 1, y + 1, 2, 4); if (d !== 1) rect(g, '#f0b8c4', x + i + 1, y + 2, 1, 2); }
+    if (o.plush) { const i = x + (side ? 3 : 11), k = y + 8; rect(g, INK, i, k, 5, 6); rect(g, '#aab3bf', i + 1, k + 1, 3, 4); rect(g, INK, i, k - 1, 1, 2); rect(g, INK, i + 4, k - 1, 1, 2); if (d !== 1) rect(g, INK, i + 1, k + 2, 1, 1), rect(g, INK, i + 3, k + 2, 1, 1); }
     // Wheels go on last, under both boots
     if (o.skates) for (const i of side ? (f ? [f === 1 ? 4 : 3, f === 1 ? 9 : 6] : [5, 8]) : [4, 8]) { rect(g, '#fffaf0', x + i, 21, 4, 1); rect(g, INK, x + i, 22, 4, 2); rect(g, '#ff6fa0', x + i, 23, 1, 1); rect(g, '#ff6fa0', x + i + 3, 23, 1, 1); }
   }
@@ -463,7 +469,7 @@ export function makeArt(t: Phaser.Textures.TextureManager, extras: string[], sea
     const tx = t.addCanvas(k, c)!;
     for (let i = 0; i < 9; i++) tx.add(i, 0, i * 16, 0, 16, 24);
   }
-  for (const [k, [w, h, draw]] of Object.entries(simple)) { const [c, g] = canvas(w, h); draw(g); t.addCanvas(k, c); }
+  for (const [k, [w, h, draw]] of Object.entries({ ...simple, ...LODGE_ART })) { const [c, g] = canvas(w, h); draw(g); t.addCanvas(k, c); }
   t.addCanvas('tree0', tree(0, season)); t.addCanvas('tree1', tree(1, season)); t.addCanvas('statue', statue()); t.addCanvas('truck', truck());
   ['#d8372f', '#5d8fd0', '#f4ead0', '#4d6b58'].forEach((b, i) => t.addCanvas('car' + i, car(b, 0)));
   ['dale0', 'dale1', 'dale2'].forEach((k, d) => t.addCanvas(k, car('#e8a33a', d)));

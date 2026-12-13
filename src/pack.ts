@@ -1,6 +1,6 @@
 // The backpack: what you carry, what you need, what's lying around and who sells it.
 export type Item = 'snack' | 'battery' | 'candy' | 'bandage' | 'beer';
-export type Gear = 'flashlight' | 'coat' | 'raincoat' | 'skates' | 'waders' | 'lantern' | 'whistle' | 'crest' | 'map' | 'hat' | 'crowbar';
+export type Gear = 'flashlight' | 'coat' | 'raincoat' | 'skates' | 'waders' | 'lantern' | 'whistle' | 'crest' | 'map' | 'hat' | 'crowbar' | 'ears' | 'plush' | 'shades' | 'fins';
 export interface Pack { cash: number; belly: number; charge: number; items: Record<Item, number>; gear: Partial<Record<Gear, true>> }
 export const newPack = (): Pack => ({ cash: 12, belly: 80, charge: 0, items: { snack: 0, battery: 0, candy: 0, bandage: 0, beer: 0 }, gear: {} });
 /** Accepts whatever an older save holds and fills in the rest. */
@@ -27,6 +27,10 @@ export const GEAR_INFO: Record<Gear, { name: string; note: string }> = {
   waders: { name: 'Parks Dept. waders', note: 'Full speed through water.' },
   lantern: { name: 'Mill lantern', note: 'Lights your way forever. No batteries.' },
   whistle: { name: 'Goose whistle', note: 'Geese leave you alone.' },
+  ears: { name: 'Wolf ears', note: 'From Great Wolf Lodge. You forget you have them on. Nobody else does.' },
+  plush: { name: 'Plush wolf', note: 'Rides on your shoulder. Good listener.' },
+  shades: { name: 'Cool sunglasses', note: 'Sixty percent cooler. It’s been measured.' },
+  fins: { name: 'Swim fins', note: 'Full speed through water.' },
   crowbar: { name: 'Crowbar', note: 'From aisle four. Hits harder and reaches farther than your hands.' },
   hat: { name: 'Captain’s hat', note: 'You paddle half again as fast. You also say “ahoy” now.' },
   map: { name: 'Folded map', note: 'Shows where everything is.' },
@@ -38,6 +42,19 @@ const togo = (price: number, line: string): Offer => ({ label: 'One to go', pric
 /** Who sells what, by building id ('renee' is the food truck). */
 export const STOCK: Record<string, Offer[]> = {
   clinic: [{ label: 'Band-Aids', price: 2, item: 'bandage', n: 2, line: 'Two Band-Aids. Nurse Odom gives you a sticker, too. It says “I WAS BRAVE-ISH.”' }],
+  'gw-buffet': [{ label: 'The whole buffet', price: 8, meal: true, line: 'THE BUFFET. You have a waffle, a taco, a second waffle and a slice of pie. Chef Lorraine gives you a standing ovation from behind the eggs.' }],
+  'gw-grill': [
+    { label: 'Burger and fries', price: 6, meal: true, line: 'It comes wrapped in paper, hot and perfect, with a little flag stuck in it. You keep the flag.' },
+    { label: 'One to go', price: 4, item: 'snack', line: 'A burger in a box. Javier draws a wolf on the lid. It’s a good wolf.' }],
+  'gw-sweets': [
+    { label: 'Warm cookie', price: 2, meal: true, line: 'It bends before it breaks. You close your eyes. Winnie has seen this many times and waits kindly.' },
+    { label: 'A sundae with everything', price: 5, meal: true, line: 'Three scoops, two sauces, one sparkler. A child at the next table whispers, “They got the SPARKLER.”' }],
+  'gw-snack': [
+    { label: 'Nachos', price: 4, meal: true, line: 'Pool nachos. Nothing on land has ever tasted this good.' },
+    { label: 'A pretzel to go', price: 3, item: 'snack', line: 'A soft pretzel, bigger than your head. Bo salutes it as it leaves.' }],
+  'gw-gifts': [{ label: 'Wolf sweater', price: 8, gear: 'coat', line: 'Soft, warm, and there’s a wolf on the tag. Harriet makes you turn around twice so she can admire it.' }],
+  'gw-swim': [{ label: 'Swim fins', price: 5, gear: 'fins', line: 'Yellow ones! You flap across the shop to try them out. Kai flaps with you.' }, { label: 'Raincoat', price: 5, gear: 'raincoat', line: 'It’s a raincoat for getting to the pool without getting wet. You don’t question it.' }],
+  'gw-candy': [{ label: 'Bag of candy', price: 2, item: 'candy', n: 6, line: 'One perfect scoop from bin nineteen. Mr. Plum nods slowly. “Nineteen,” he says. “I knew it.”' }],
   hardware: [
     { label: 'Flashlight', price: 6, gear: 'flashlight', line: 'Walt demonstrates the on button for six minutes.' },
     { label: 'Batteries', price: 2, item: 'battery', line: 'Batteries. “They’re the good kind,” says Walt, of the only kind.' },
@@ -84,7 +101,7 @@ export const FOUND: Record<Item | 'cash', string> = {
   snack: 'A sealed boxed lunch. No name on it. You check twice.', bandage: 'A Band-Aid, still wrapped. The town provides.', candy: 'Candy! Three pieces. You’re not proud, but you’re quick.',
 };
 /** Anywhere you can sit down and eat, which is how you get your dignity back. */
-export const EATS: Record<string, string> = { renee: 'The Curry Man truck', coffee: 'Frulee Coffee', pizza: 'Pizza Zilla', marvelas: 'Marvelas', whosepie: 'Whose Pie', hotdogs: 'Barley Yosef’s', gentrys: 'Gentry’s BBQ', mogers: 'Moger’s Pitcooked' };
+export const EATS: Record<string, string> = { renee: 'The Curry Man truck', coffee: 'Frulee Coffee', pizza: 'Pizza Zilla', marvelas: 'Marvelas', whosepie: 'Whose Pie', hotdogs: 'Barley Yosef’s', gentrys: 'Gentry’s BBQ', mogers: 'Moger’s Pitcooked', lodge: 'the dining hall, inside Great Wolf Lodge' };
 export const NEEDS = {
   hungry: 'You’re getting hungry. Every restaurant can smell it on you.', starving: 'You’re starving. Your feet have slowed down in protest.',
   cold: 'You’re freezing. Try the yarn shop or the boutique for something warm.', soaked: 'You’re soaked. The shoe store and the bait shop sell raincoats.',
